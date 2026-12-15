@@ -182,9 +182,15 @@
   });
 
   // drone video: respect reduced motion; open the "watch with sound" dialog (iframe loads only when opened)
+  // background drone video: muted, always try to play; retry when data arrives, the tab returns, or on first touch
   document.querySelectorAll('[data-hero-video]').forEach((v) => {
-    if (reduce) { v.removeAttribute('autoplay'); v.pause(); }
-    else { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    const play = () => { if (!v.paused) return; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    play();
+    ['loadeddata', 'canplay'].forEach((e) => v.addEventListener(e, play));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
+    ['pointerdown', 'touchstart', 'scroll', 'keydown'].forEach((e) =>
+      window.addEventListener(e, play, { once: true, passive: true }));
   });
   document.querySelectorAll('[data-open-dialog]').forEach((btn) => {
     const dlg = document.getElementById(btn.dataset.openDialog);
