@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
   <script>(function(){try{var t=localStorage.getItem('jn-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=8">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=9">
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -33,7 +33,7 @@
   <header class="navbar" role="banner">
     <div class="container">
       <a class="brand" href="{% url 'core:home' %}" aria-label="BAITESHWOR-4 JANAAWAZ">
-        <img class="brand-logo" src="{% static 'images/site-logo.png' %}" alt="" width="52" height="44">
+        <img class="brand-logo logo-on-light" src="{% static 'images/logo.svg' %}" alt="" width="44" height="44"><img class="brand-logo logo-on-dark" src="{% static 'images/logo-light.svg' %}" alt="" width="44" height="44">
         <span>BAITESHWOR-4<small>JANAAWAZ</small></span>
       </a>
       <nav class="nav-links" aria-label="{% trx 'मुख्य मेनु' 'Main menu' %}">
@@ -102,7 +102,7 @@
       <div class="footer-grid">
         <div>
           <a class="brand" href="{% url 'core:home' %}">
-            <img class="brand-logo" src="{% static 'images/site-logo.png' %}" alt="" width="52" height="44">
+            <img class="brand-logo" src="{% static 'images/logo-light.svg' %}" alt="" width="44" height="44">
             <span>Baiteshwor-4<small>Janaawaz</small></span>
           </a>
           <p style="margin-top:1rem;max-width:44ch">{% trx 'समुदायका सार्वजनिक समस्याहरू दर्ता, प्रमाणीकरण र ट्र्याक गर्न बनाइएको नागरिक मञ्च।' 'A civic platform to document, verify and track public problems of our community.' %}</p>
@@ -162,7 +162,7 @@
   </nav>
   {% endwith %}
   {% if MAP_CFG %}{{ MAP_CFG|json_script:'map-config' }}{% endif %}
-  <script src="{% static 'js/main.js' %}?v=5" defer></script>
+  <script src="{% static 'js/main.js' %}?v=6" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

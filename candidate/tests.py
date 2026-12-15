@@ -51,8 +51,9 @@ class CandidateProfileTests(BaseTestCase):
 
     def test_site_logo_is_used(self):
         html = self.client.get('/').content.decode()
-        self.assertIn('site-logo.png', html)
-        self.assertEqual(self.client.get('/static/images/site-logo.png').status_code, 200)
+        self.assertIn('images/logo.svg', html)
+        self.assertNotIn('site-logo.png', html)
+        self.assertEqual(self.client.get('/static/images/logo.svg').status_code, 200)
 
 
 class SuggestionTests(BaseTestCase):

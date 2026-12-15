@@ -612,6 +612,9 @@ table.table { width: 100%; border-collapse: collapse; min-width: 640px; }
 /* ---------- brand logo (emblem image) ---------- */
 .brand-logo { height: 44px; width: auto; flex: none; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(20,28,63,.18)); }
 .footer .brand-logo { height: 52px; }
+.logo-on-dark { display: none; }
+[data-theme="dark"] .logo-on-light { display: none; }
+[data-theme="dark"] .logo-on-dark { display: block; }
 .hero-init { margin: 1.4rem 0 0; color: rgba(255,255,255,.85); font-weight: 600; }
 .hero-init a { color: #FFD27A; text-decoration: underline; text-underline-offset: 3px; }
 
