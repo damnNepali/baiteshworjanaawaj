@@ -3,7 +3,7 @@
 **समस्या देखाऔँ, समाधान खोजौँ।** / *Show the problem, find the solution.*
 
 A civic issue-reporting platform for **Baiteshwor Rural Municipality, Ward 4 (Dolakha, Nepal)**, created on the initiative of
-**Binod Kumar Dahal** (Chairperson, Rastriya Swatantra Party, Baiteshwor-4). The site says so openly (footer, About, FAQ,
+**Binod Kumar Dahal**. The site says so openly (footer, About, FAQ,
 candidate page) and states that it is not an official government website.
 Citizens report problems with photos or video and an (optional) place name. Moderators verify them. Verified issues become
 public, representatives respond in one fixed format, work progress is posted, and the reporter confirms the fix.

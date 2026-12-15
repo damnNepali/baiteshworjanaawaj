@@ -4,9 +4,6 @@ from .models import Candidate, Highlight, Milestone
 
 PROFILE = dict(
     name_ne='बिनोद कुमार दाहाल', name_en='Binod Kumar Dahal',
-    position_ne='सभापति, राष्ट्रिय स्वतन्त्र पार्टी, बैतेश्वर–४',
-    position_en='Chairperson, Rastriya Swatantra Party, Baiteshwor-4',
-    party_ne='राष्ट्रिय स्वतन्त्र पार्टी', party_en='Rastriya Swatantra Party',
     tagline_ne='संघर्षबाट सिकेको अनुभव, बैतेश्वरको उज्यालो भविष्यको सोच',
     tagline_en='Experience earned through struggle, a vision for a brighter Baiteshwor',
     intro_ne=('अत्यन्त गरिब परिवारमा जन्मिएका बिनोद कुमार दाहालले घाँस–दाउरा गर्दै, समाजका सुखदुःखमा आत्मैदेखि साथ दिँदै '

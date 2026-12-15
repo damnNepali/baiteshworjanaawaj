@@ -16,7 +16,7 @@
       <a class="btn btn-glass btn-lg" href="{% url 'issues:map' %}"><i class="ti ti-map-2" aria-hidden="true"></i>{% trx 'नक्सामा हेर्नुहोस्' 'View the map' %}</a>
       {% if hero_media.film or hero_media.watch_embed %}<button type="button" class="btn btn-glass btn-lg" data-open-dialog="drone-dialog"><i class="ti ti-player-play" aria-hidden="true"></i>{% trx 'ड्रोन भिडियो हेर्नुहोस्' 'Watch the drone video' %}</button>{% endif %}
     </div>
-    {% if candidate %}<p class="hero-init">{% trx 'एक पहल:' 'An initiative of' %} <a href="{% url 'candidate:profile' %}">{% bi candidate 'name' %}</a> · {% bi candidate 'party' %}</p>{% endif %}
+    {% if candidate %}<p class="hero-init">{% trx 'एक पहल:' 'An initiative of' %} <a href="{% url 'candidate:profile' %}">{% bi candidate 'name' %}</a></p>{% endif %}
   </div>
   <a class="hero-cue" href="#village-title" aria-label="{% trx 'तल हेर्नुहोस्' 'Scroll down' %}"><i class="ti ti-chevron-down" aria-hidden="true"></i></a>
 </section>
@@ -114,10 +114,8 @@
     <div class="home-cand reveal">
       <img class="home-cand-photo" src="{% if candidate.photo %}{{ candidate.photo.url }}{% else %}{% static 'images/binod-kumar-dahal.jpg' %}{% endif %}" width="900" height="1200" loading="lazy" alt="{% bi candidate 'name' %}">
       <div class="home-cand-body">
-        <span class="chip"><i class="ti ti-flag-3" aria-hidden="true"></i>{% bi candidate 'party' %}</span>
         <h2>{% trx 'यो मञ्च किन?' 'Why this platform?' %}</h2>
         <p class="home-cand-name">{% bi candidate 'name' %}</p>
-        <p class="muted" style="margin-top:-.4rem">{% bi candidate 'position' %}</p>
         <p>{% trx 'विकास छिटो र पारदर्शी होस् भन्ने उद्देश्यले यो साइट सुरु गरिएको हो। तपाईंले देखाउनुभएको समस्या आफ्नो तहबाट समाधान गर्ने र सम्बन्धित निकायमा आवाज उठाउने सोचका साथ।' 'This site was launched so that development can be faster and more transparent: to solve the problems you show at his own level, and to raise them with the concerned agencies.' %}</p>
         <div class="row"><a class="btn btn-primary" href="{% url 'candidate:profile' %}">{% trx 'परिचय पढ्नुहोस्' 'Read the profile' %}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
           <a class="btn btn-ghost" href="{% url 'candidate:profile' %}#suggest"><i class="ti ti-message-heart" aria-hidden="true"></i>{% trx 'सुझाव दिनुहोस्' 'Send a suggestion' %}</a></div>

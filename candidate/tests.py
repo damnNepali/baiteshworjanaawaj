@@ -12,7 +12,7 @@ class CandidateProfileTests(BaseTestCase):
         self.assertEqual(r.status_code, 200)
         html = r.content.decode()
         self.assertIn('बिनोद कुमार दाहाल', html)
-        self.assertIn('राष्ट्रिय स्वतन्त्र पार्टी', html)
+        self.assertNotIn('पार्टी', html)
         self.assertIn('सजिलो कम्प्युटर सेन्टर', html)
         self.assertIn('binod-kumar-dahal.jpg', html)
         self.assertIn('id="suggest"', html)

@@ -2,16 +2,16 @@
 {% load static %}
 {% block title %}{% bi candidate 'name' %} · {% trx 'परिचय' 'Profile' %}{% endblock %}
 {% block meta_description %}{% bi candidate 'tagline' %}. {% bi candidate 'intro' %}{% endblock %}
-{% block og_title %}{% bi candidate 'name' %} — {% bi candidate 'position' %}{% endblock %}
+{% block og_title %}{% bi candidate 'name' %}{% endblock %}
 {% block og_description %}{% bi candidate 'tagline' %}{% endblock %}
 {% block og_image %}{{ SITE_URL }}{% if candidate.photo %}{{ candidate.photo.url }}{% else %}{% static 'images/binod-kumar-dahal.jpg' %}{% endif %}{% endblock %}
 {% block content %}
 <section class="cand-hero">
   <div class="container cand-grid">
     <div class="cand-text">
-      <span class="hero-eyebrow"><i class="ti ti-flag-3" aria-hidden="true"></i>{% bi candidate 'party' %}</span>
+      
       <h1>{% bi candidate 'name' %}</h1>
-      <p class="cand-pos">{% bi candidate 'position' %}</p>
+      
       <p class="tagline">{% bi candidate 'tagline' %}</p>
       <p class="subtitle">{% bi candidate 'intro' %}</p>
       <div class="hero-actions">
@@ -21,7 +21,7 @@
     </div>
     <figure class="cand-photo">
       <img src="{% if candidate.photo %}{{ candidate.photo.url }}{% else %}{% static 'images/binod-kumar-dahal.jpg' %}{% endif %}" width="900" height="1200" alt="{% bi candidate 'name' %}">
-      <figcaption><strong>{% bi candidate 'name' %}</strong><span>{% bi candidate 'position' %}</span></figcaption>
+      <figcaption><strong>{% bi candidate 'name' %}</strong></figcaption>
     </figure>
   </div>
 </section>
