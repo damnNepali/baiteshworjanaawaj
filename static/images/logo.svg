@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Baiteshwor-4 JanAawaz">
-  <defs><clipPath id="b"><rect x="4" y="4" width="56" height="46" rx="15"/></clipPath></defs>
-  <!-- speech bubble: the people's voice -->
-  <path d="M19 4h26a15 15 0 0 1 15 15v16a15 15 0 0 1-15 15H27l-12 10a1.6 1.6 0 0 1-2.6-1.4L14 49.2A15 15 0 0 1 4 35V19A15 15 0 0 1 19 4z" fill="#1E2A5A"/>
-  <g clip-path="url(#b)">
-    <!-- terraced hills behind -->
-    <path d="M-2 40 Q14 30 26 34 L38 33 Q52 30 66 36 L66 52 L-2 52Z" fill="#2B3B7E"/>
+  <defs><clipPath id="c"><rect x="17" y="2" width="30" height="40" rx="15"/></clipPath></defs>
+  <!-- sound waves: the people's voice -->
+  <g fill="none" stroke="#F4A300" stroke-width="3" stroke-linecap="round">
+    <path d="M12.2 10.5Q8.6 16.5 12.2 22.5"/><path d="M6.6 6.5Q.8 16.5 6.6 26.5"/>
+    <path d="M51.8 10.5Q55.4 16.5 51.8 22.5"/><path d="M57.4 6.5Q63.2 16.5 57.4 26.5"/>
   </g>
-  <!-- Baiteshwor temple: two-tier pagoda -->
-  <g>
+  <!-- microphone: holder and stand -->
+  <g fill="none" stroke="#1E2A5A" stroke-width="3.4" stroke-linecap="round">
+    <path d="M11.5 27.5a20.5 20.5 0 0 0 41 0"/><path d="M32 48v8"/><path d="M23 58.5h18"/>
+  </g>
+  <!-- microphone head with the Baiteshwor temple inside -->
+  <rect x="17" y="2" width="30" height="40" rx="15" fill="#1E2A5A"/>
+  <path clip-path="url(#c)" d="M10 36Q22 30 32 33T54 32V44H10Z" fill="#2B3B7E"/>
+  <g transform="translate(32 3.6) scale(.68) translate(-32 0)">
     <rect x="31.1" y="7.2" width="1.8" height="5" rx=".9" fill="#F4A300"/>
     <circle cx="32" cy="7.4" r="1.7" fill="#F4A300"/>
     <path d="M27.5 12.6h9l7.8 5.8c.5.4.2 1.1-.4 1.1H20.1c-.6 0-.9-.7-.4-1.1z" fill="#FFFFFF"/>
