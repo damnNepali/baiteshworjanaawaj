@@ -3,11 +3,20 @@
   <!-- speech bubble: the people's voice -->
   <path d="M19 4h26a15 15 0 0 1 15 15v16a15 15 0 0 1-15 15H27l-12 10a1.6 1.6 0 0 1-2.6-1.4L14 49.2A15 15 0 0 1 4 35V19A15 15 0 0 1 19 4z" fill="#1E2A5A"/>
   <g clip-path="url(#b)">
-    <!-- the hills of Baiteshwor -->
-    <path d="M-2 46 L16 30 L24 37 L34 28 L66 50 L66 52 L-2 52Z" fill="#2B3B7E"/>
-    <path d="M-2 52 L-2 47 Q18 38 32 43 T66 46 L66 52Z" fill="#F4A300"/>
+    <!-- terraced hills behind -->
+    <path d="M-2 40 Q14 30 26 34 L38 33 Q52 30 66 36 L66 52 L-2 52Z" fill="#2B3B7E"/>
   </g>
-  <!-- location pin: report a problem where it is -->
-  <path d="M34 9.5c-6.4 0-11.5 5-11.5 11.3 0 8.2 11.5 17.7 11.5 17.7s11.5-9.5 11.5-17.7C45.5 14.5 40.4 9.5 34 9.5z" fill="#F4A300"/>
-  <circle cx="34" cy="20.8" r="4.6" fill="#1E2A5A"/>
+  <!-- Baiteshwor temple: two-tier pagoda -->
+  <g>
+    <rect x="31.1" y="7.2" width="1.8" height="5" rx=".9" fill="#F4A300"/>
+    <circle cx="32" cy="7.4" r="1.7" fill="#F4A300"/>
+    <path d="M27.5 12.6h9l7.8 5.8c.5.4.2 1.1-.4 1.1H20.1c-.6 0-.9-.7-.4-1.1z" fill="#FFFFFF"/>
+    <rect x="20.6" y="19.5" width="22.8" height="1.6" fill="#F4A300"/>
+    <rect x="25.6" y="21.1" width="12.8" height="4" fill="#C8352C"/>
+    <path d="M24.2 25.1h15.6l10.6 7.4c.5.4.2 1.1-.4 1.1H14c-.6 0-.9-.7-.4-1.1z" fill="#FFFFFF"/>
+    <rect x="14.6" y="33.6" width="34.8" height="1.8" fill="#F4A300"/>
+    <rect x="22" y="35.4" width="20" height="8.2" fill="#C8352C"/>
+    <rect x="29.6" y="37" width="4.8" height="6.6" rx="1" fill="#1E2A5A"/>
+    <rect x="16.5" y="43.6" width="31" height="2.8" rx=".6" fill="#F4A300"/>
+  </g>
 </svg>
