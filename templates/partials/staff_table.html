@@ -1,0 +1,12 @@
+{% if items %}
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>{% trx 'कोड' 'Code' %}</th><th>{% trx 'समस्या' 'Issue' %}</th><th>{% trx 'स्थिति' 'Status' %}</th><th>{% trx 'प्राथमिकता' 'Priority' %}</th><th>{% trx 'मिति' 'Date' %}</th><th></th></tr></thead>
+  <tbody>{% for issue in items %}
+    <tr><td>{{ issue.tracking_code }}</td>
+    <td><div class="t-title">{{ issue.title }}</div><div class="t-sub">{% bi issue.category 'name' %}{% place issue as pl %}{% if pl %} · {{ pl }}{% endif %}{% if issue.is_demo %} · <em>demo</em>{% endif %}</div></td>
+    <td>{% include 'partials/status_badge.html' with status=issue.status %}</td>
+    <td><span class="badge {% if issue.priority == 'URGENT' %}danger{% elif issue.priority == 'HIGH' %}warn{% endif %}"><i class="ti {{ issue.priority|priority_icon }}"></i>{{ issue.priority|priority_label:LANG }}</span></td>
+    <td>{{ issue.created_at|jdate:LANG }}</td>
+    <td><a class="btn btn-sm btn-primary" href="{% url 'dashboard:staff_review' issue.pk %}">{% trx 'समीक्षा' 'Review' %}</a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<div class="card empty"><i class="ti ti-circle-check"></i><p>{% trx 'कुनै रिपोर्ट बाँकी छैन।' 'Nothing to review right now.' %}</p></div>{% endif %}

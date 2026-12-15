@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'सुझावहरू' 'Suggestions' %}{% endblock %}
+{% block content %}
+{% include 'partials/staff_head.html' with active='suggestions' %}
+<div class="container" style="padding-bottom:2rem">
+  <div class="row" style="margin-bottom:1rem">
+    <a class="chip" href="?show=new" {% if show == 'new' %}style="background:var(--indigo);color:#fff"{% endif %}>{% trx 'नयाँ' 'New' %}</a>
+    <a class="chip" href="?show=all" {% if show == 'all' %}style="background:var(--indigo);color:#fff"{% endif %}>{% trx 'सबै' 'All' %}</a>
+  </div>
+  {% for s in page %}
+  <div class="card" style="margin-bottom:1rem">
+    <div class="row" style="justify-content:space-between"><span class="badge info"><i class="ti ti-message-heart"></i>{{ s.get_kind_display }}</span><small class="muted">{{ s.created_at|date:'Y-m-d H:i' }}</small></div>
+    <p style="white-space:pre-line;margin:.7rem 0">{{ s.message }}</p>
+    <p class="muted" style="margin:0;font-size:.92rem"><i class="ti ti-user"></i> {{ s.name|default:'—' }}{% if s.tole_text %} · {{ s.tole_text }}{% endif %}{% if s.phone %} · <i class="ti ti-phone"></i> {{ s.phone }}{% endif %}{% if s.email %} · <i class="ti ti-mail"></i> {{ s.email }}{% endif %}</p>
+    <form method="post" action="{% url 'candidate:staff_suggestion_toggle' s.pk %}" style="margin-top:.8rem">{% csrf_token %}
+      <button class="btn btn-sm {% if s.is_handled %}btn-ghost{% else %}btn-success{% endif %}" type="submit">{% if s.is_handled %}{% trx 'फेरि नयाँ बनाउनुहोस्' 'Mark as new' %}{% else %}<i class="ti ti-check"></i>{% trx 'हेरिसकेँ' 'Mark as handled' %}{% endif %}</button></form>
+  </div>
+  {% empty %}<div class="card empty"><i class="ti ti-message-off"></i><p>{% trx 'कुनै सुझाव छैन।' 'No suggestions here.' %}</p></div>{% endfor %}
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

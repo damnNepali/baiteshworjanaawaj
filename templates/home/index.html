@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+{% block extra_head %}{% include 'partials/leaflet_css.html' %}{% endblock %}
+{% block content %}
+{% if has_demo %}<div class="demo-banner"><i class="ti ti-flask" aria-hidden="true"></i> {% trx 'यहाँ देखिएका केही समस्या नमुना (डेमो) डाटा हुन्। वास्तविक रिपोर्ट आएपछि हटाउन सकिन्छ।' 'Some issues shown here are sample (demo) data and can be removed once real reports arrive.' %}</div>{% endif %}
+
+<section class="hero has-video">
+  {% include 'partials/hero_video.html' %}
+  <div class="container hero-inner">
+    <span class="hero-eyebrow"><i class="ti ti-map-pin-filled" aria-hidden="true"></i>{% trx 'बैतेश्वर गाउँपालिका · वडा नं. ४ · दोलखा' 'Baiteshwor Rural Municipality · Ward 4 · Dolakha' %}</span>
+    <h1>BAITESHWOR-4 JANAAWAZ</h1>
+    <p class="tagline">{% trx 'समस्या देखाऔँ, समाधान खोजौँ।' 'Show the problem, find the solution.' %}</p>
+    <p class="subtitle">{% trx 'बाटो, खानेपानी, बिजुली, विद्यालय वा स्वास्थ्यचौकी — जे समस्या भए पनि फोटो र स्थानसहित रिपोर्ट गर्नुहोस्। प्रमाणित भएपछि सबैले हेर्न र प्रगति ट्र्याक गर्न सक्छन्।' 'Roads, water, power, schools or health posts — report any problem with a photo and a location. Once verified, everyone can see it and follow its progress.' %}</p>
+    <div class="hero-actions">
+      <a class="btn btn-accent btn-lg" href="{% url 'issues:report' %}"><i class="ti ti-camera-plus" aria-hidden="true"></i>{% trx 'समस्या रिपोर्ट गर्नुहोस्' 'Report a problem' %}</a>
+      <a class="btn btn-glass btn-lg" href="{% url 'issues:map' %}"><i class="ti ti-map-2" aria-hidden="true"></i>{% trx 'नक्सामा हेर्नुहोस्' 'View the map' %}</a>
+      {% if hero_media.film or hero_media.watch_embed %}<button type="button" class="btn btn-glass btn-lg" data-open-dialog="drone-dialog"><i class="ti ti-player-play" aria-hidden="true"></i>{% trx 'ड्रोन भिडियो हेर्नुहोस्' 'Watch the drone video' %}</button>{% endif %}
+    </div>
+    {% if candidate %}<p class="hero-init">{% trx 'एक पहल:' 'An initiative of' %} <a href="{% url 'candidate:profile' %}">{% bi candidate 'name' %}</a> · {% bi candidate 'party' %}</p>{% endif %}
+  </div>
+  <a class="hero-cue" href="#village-title" aria-label="{% trx 'तल हेर्नुहोस्' 'Scroll down' %}"><i class="ti ti-chevron-down" aria-hidden="true"></i></a>
+</section>
+
+<section class="stats-strip" aria-label="{% trx 'सारांश तथ्यांक' 'Summary statistics' %}">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat"><span class="stat-icon" style="--tone-bg:var(--info-bg);--tone-fg:var(--info-fg)"><i class="ti ti-files"></i></span><div><div class="stat-num" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="stat-label">{% trx 'कुल रिपोर्ट' 'Total reports' %}</div></div></div>
+      <div class="stat"><span class="stat-icon" style="--tone-bg:var(--violet-bg);--tone-fg:var(--violet-fg)"><i class="ti ti-rosette-discount-check"></i></span><div><div class="stat-num" data-count="{{ stats.verified }}">{{ stats.verified }}</div><div class="stat-label">{% trx 'प्रमाणित समस्या' 'Verified issues' %}</div></div></div>
+      <div class="stat"><span class="stat-icon" style="--tone-bg:var(--amber-bg);--tone-fg:var(--amber-fg)"><i class="ti ti-tools"></i></span><div><div class="stat-num" data-count="{{ stats.in_progress }}">{{ stats.in_progress }}</div><div class="stat-label">{% trx 'काम भइरहेको' 'In progress' %}</div></div></div>
+      <div class="stat"><span class="stat-icon" style="--tone-bg:var(--success-bg);--tone-fg:var(--success-fg)"><i class="ti ti-circle-check"></i></span><div><div class="stat-num" data-count="{{ stats.resolved }}">{{ stats.resolved }}</div><div class="stat-label">{% trx 'समाधान भएको' 'Resolved' %}</div></div></div>
+    </div>
+  </div>
+</section>
+
+{% if debate %}
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <a class="card db-home" href="{{ debate.get_absolute_url }}">
+      <span class="db-home-icon" aria-hidden="true"><i class="ti ti-messages"></i></span>
+      <span>
+        <span class="badge success"><i class="ti ti-point-filled" aria-hidden="true"></i>{% trx 'जनबहस जारी' 'Open debate' %}</span>
+        <b>{{ debate.title }}</b>
+        <span class="muted">{{ debate.question }} {% trx 'आफ्नो मत दिनुहोस् र विचार लेख्नुहोस्, लगइन चाहिँदैन।' 'Vote and write your view, no login needed.' %}</span>
+      </span>
+      <i class="ti ti-arrow-right db-home-go" aria-hidden="true"></i>
+    </a>
+  </div>
+</section>
+{% endif %}
+
+{% include 'partials/village_gallery.html' %}
+
+{% include 'partials/home_services.html' %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><h2>{% trx 'कस्तो समस्या हो?' 'What kind of problem is it?' %}</h2><p>{% trx 'वर्ग छानेर सिधै रिपोर्ट सुरु गर्नुहोस्, वा त्यस वर्गका समस्या हेर्नुहोस्।' 'Choose a category to see its issues, or start a report right away.' %}</p></div>
+    </div>
+    <div class="cat-grid">
+      {% for c in categories %}
+      <a class="cat-tile reveal" style="--cat:{{ c.color }};--rd:{{ forloop.counter0|add:0 }}0ms" href="{% url 'issues:list' %}?category={{ c.slug }}">
+        <span class="cat-icon"><i class="ti {{ c.icon }}" aria-hidden="true"></i></span>
+        <span class="cat-name">{% bi c 'name' %}</span>
+        <span class="cat-count">{{ c.n|jnum:LANG }} {% trx 'समस्या' 'issues' %}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><h2>{% trx 'भर्खरका समस्याहरू' 'Latest issues' %}</h2><p>{% trx 'समीक्षकले प्रमाणित गरेका सार्वजनिक समस्या मात्र यहाँ देखिन्छन्।' 'Only issues verified by a reviewer appear here.' %}</p></div>
+      <a class="btn btn-ghost" href="{% url 'issues:list' %}">{% trx 'सबै हेर्नुहोस्' 'See all' %}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% if latest %}
+    <div class="grid grid-3">
+      {% for issue in latest %}<div class="reveal" style="--rd:{{ forloop.counter0 }}00ms">{% include 'partials/issue_card.html' %}</div>{% endfor %}
+    </div>
+    {% else %}
+    <div class="card empty"><i class="ti ti-mood-smile"></i><p>{% trx 'अहिलेसम्म कुनै प्रमाणित समस्या छैन। पहिलो रिपोर्ट तपाईंको हुन सक्छ।' 'No verified issues yet. Yours could be the first report.' %}</p><a class="btn btn-primary" href="{% url 'issues:report' %}">{% trx 'रिपोर्ट गर्नुहोस्' 'Report now' %}</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><h2>{% trx 'वडाको नक्सा' 'Ward map' %}</h2><p>{% trx 'प्रत्येक चिह्नले एउटा प्रमाणित समस्या देखाउँछ। छुनुहोस् र विवरण हेर्नुहोस्।' 'Each marker is a verified issue. Tap one to see its details.' %}</p></div>
+      <a class="btn btn-ghost" href="{% url 'issues:map' %}">{% trx 'ठूलो नक्सा' 'Full map' %}<i class="ti ti-arrows-maximize" aria-hidden="true"></i></a>
+    </div>
+    <div class="map-box h-preview reveal" id="home-map" role="region" aria-label="{% trx 'समस्याहरूको नक्सा' 'Map of issues' %}"></div>
+    {% include 'partials/map_legend.html' %}
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal"><div><h2>{% trx 'कसरी काम गर्छ?' 'How it works' %}</h2><p>{% trx 'रिपोर्टदेखि समाधानसम्म हरेक चरण सार्वजनिक र ट्र्याक गर्न मिल्ने।' 'Every step from report to fix is public and traceable.' %}</p></div></div>
+    <ol class="steps">
+      <li class="reveal"><h3>{% trx 'रिपोर्ट गर्नुहोस्' 'Report' %}</h3><p>{% trx 'फोटो, स्थान र छोटो विवरण दिनुहोस्। खाता बिना पनि हुन्छ।' 'Add a photo, a location and a short description. No account needed.' %}</p></li>
+      <li class="reveal" style="--rd:100ms"><h3>{% trx 'समीक्षा' 'Review' %}</h3><p>{% trx 'समीक्षकले विवरण जाँचेर प्रमाणित गर्छन् वा थप जानकारी माग्छन्।' 'A reviewer checks the report and verifies it or asks for more details.' %}</p></li>
+      <li class="reveal" style="--rd:200ms"><h3>{% trx 'प्रतिक्रिया' 'Response' %}</h3><p>{% trx 'सम्बन्धित प्रतिनिधिले योजना र समयसीमासहित जवाफ दिन्छन्।' 'Representatives reply with a plan and a timeline.' %}</p></li>
+      <li class="reveal" style="--rd:300ms"><h3>{% trx 'समाधान र पुष्टि' 'Fix and confirm' %}</h3><p>{% trx 'काम सकिएपछि “पछि” को फोटो राखिन्छ र तपाईंले पुष्टि गर्नुहुन्छ।' 'When work ends an “after” photo is added and you confirm the fix.' %}</p></li>
+    </ol>
+  </div>
+</section>
+
+{% if candidate %}
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="home-cand reveal">
+      <img class="home-cand-photo" src="{% if candidate.photo %}{{ candidate.photo.url }}{% else %}{% static 'images/binod-kumar-dahal.jpg' %}{% endif %}" width="900" height="1200" loading="lazy" alt="{% bi candidate 'name' %}">
+      <div class="home-cand-body">
+        <span class="chip"><i class="ti ti-flag-3" aria-hidden="true"></i>{% bi candidate 'party' %}</span>
+        <h2>{% trx 'यो मञ्च किन?' 'Why this platform?' %}</h2>
+        <p class="home-cand-name">{% bi candidate 'name' %}</p>
+        <p class="muted" style="margin-top:-.4rem">{% bi candidate 'position' %}</p>
+        <p>{% trx 'विकास छिटो र पारदर्शी होस् भन्ने उद्देश्यले यो साइट सुरु गरिएको हो। तपाईंले देखाउनुभएको समस्या आफ्नो तहबाट समाधान गर्ने र सम्बन्धित निकायमा आवाज उठाउने सोचका साथ।' 'This site was launched so that development can be faster and more transparent: to solve the problems you show at his own level, and to raise them with the concerned agencies.' %}</p>
+        <div class="row"><a class="btn btn-primary" href="{% url 'candidate:profile' %}">{% trx 'परिचय पढ्नुहोस्' 'Read the profile' %}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+          <a class="btn btn-ghost" href="{% url 'candidate:profile' %}#suggest"><i class="ti ti-message-heart" aria-hidden="true"></i>{% trx 'सुझाव दिनुहोस्' 'Send a suggestion' %}</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><h2>{% trx 'बैतेश्वर, हाम्रो वडा' 'Baiteshwor, our ward' %}</h2><p>{% trx 'पहाडी ढालमा फैलिएको बस्ती, बीचबाट जाने मुख्य बाटो र वरिपरिका खेतबारी — यही हाम्रो कार्यक्षेत्र हो।' 'A settlement spread over the hillside, the main road running through it and the farmland around: this is where we work.' %}</p></div>
+    </div>
+    {% include 'partials/ward_showcase.html' %}
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="container reveal">
+    <div class="cta-band">
+      <div><h2>{% trx 'तपाईंले देखेको समस्या आजै दर्ता गर्नुहोस्' 'Report what you see today' %}</h2><p>{% trx 'मोबाइलबाट दुई मिनेटमै। तपाईंको फोन नम्बर सार्वजनिक हुँदैन।' 'It takes two minutes on your phone. Your phone number is never made public.' %}</p></div>
+      <a class="btn btn-accent btn-lg" href="{% url 'issues:report' %}"><i class="ti ti-camera-plus" aria-hidden="true"></i>{% trx 'रिपोर्ट सुरु गर्नुहोस्' 'Start a report' %}</a>
+    </div>
+  </div>
+</section>
+{% include 'partials/hero_video_dialog.html' %}
+{% endblock %}
+
+{% block extra_js %}
+{% include 'partials/leaflet_js.html' %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (window.JN) JN.initIssueMap({ id: 'home-map', api: "{% url 'issues:api_map_data' %}", lat: {{ WARD.lat|unlocalize }}, lng: {{ WARD.lng|unlocalize }}, zoom: 12 });
+  });
+</script>
+{% endblock %}

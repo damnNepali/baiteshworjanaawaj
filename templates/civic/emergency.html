@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% trx 'आपतकालीन सम्पर्क' 'Emergency contacts' %}{% endblock %}
+{% block meta_description %}{% trx 'दोलखाभरका प्रहरी, अस्पताल, एम्बुलेन्स, दमकल र जनप्रतिनिधिका फोन नम्बर — छोएर सिधै फोन गर्नुहोस्।' 'Police, hospital, ambulance, fire and elected officials’ numbers across Dolakha. Tap to call.' %}{% endblock %}
+{% block content %}
+<div class="page-head has-photo" style="--ph:url('{% static 'images/village/hairpin-bend.jpg' %}')"><div class="container">
+  <h1><i class="ti ti-phone-call" aria-hidden="true"></i> {% trx 'आपतकालीन सम्पर्क' 'Emergency contacts' %}</h1>
+  <p>{% trx 'जिल्लाको जुनसुकै ठाउँमा जानुहोस्, कसैको पावर लगाउनु पर्दैन। अस्पताल, प्रहरी, एम्बुलेन्सदेखि अध्यक्ष र मेयरसम्मका नम्बर यहीँ छन्। छोएर सिधै फोन गर्नुहोस्।' 'Wherever you are in the district, you do not need anyone’s connections. Numbers from hospitals, police and ambulances to chairs and mayors are here. Tap to call.' %}</p>
+</div></div>
+
+<div class="container" style="padding-bottom:2rem">
+  {% if national %}
+  <div class="sos-big">
+    {% for c in national %}
+    <a class="sos-big-btn" href="tel:{{ c.tel }}"><b>{{ c.phone|jnum:LANG }}</b><span>{% bi c 'name' %}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="card card-flat" style="margin:1.5rem 0">
+    <div class="field search-wrap" style="margin-bottom:1rem"><i class="ti ti-search" aria-hidden="true"></i>
+      <label class="sr-only" for="ec-q">{% trx 'खोज्नुहोस्' 'Search' %}</label>
+      <input class="input" id="ec-q" type="search" placeholder="{% trx 'ठाउँ, कार्यालय वा पद खोज्नुहोस् (जस्तै: चरिकोट, जिरी, अध्यक्ष)…' 'Search a place, office or post (e.g. Charikot, Jiri, chair)…' %}" data-ec-search>
+    </div>
+    <div class="row" role="group" aria-label="{% trx 'प्रकार' 'Type' %}">
+      <button type="button" class="chip on" data-ec-kind="">{% trx 'सबै' 'All' %}</button>
+      {% for g in groups %}<button type="button" class="chip" data-ec-kind="{{ g.kind }}">{% if LANG == 'en' %}{{ g.en }}{% else %}{{ g.ne }}{% endif %} <small>{{ g.items|length|jnum:LANG }}</small></button>{% endfor %}
+    </div>
+  </div>
+
+  {% for g in groups %}
+  <section class="ec-group" data-ec-group="{{ g.kind }}">
+    <h2 class="ec-head">{% if LANG == 'en' %}{{ g.en }}{% else %}{{ g.ne }}{% endif %}</h2>
+    <div class="ec-grid">
+      {% for c in g.items %}
+      <article class="ec-card" data-ec-text="{{ c.name_ne }} {{ c.name_en }} {{ c.person_ne }} {{ c.person_en }} {{ c.place_ne }} {{ c.place_en }} {{ c.phone }}">
+        <div class="ec-main">
+          <h3>{% bi c 'name' %}</h3>
+          {% if c.person_ne or c.person_en %}<p class="ec-person">{% bi c 'person' %}</p>{% endif %}
+          <p class="ec-meta">
+            {% if c.place_ne or c.place_en %}<span><i class="ti ti-map-pin" aria-hidden="true"></i>{% bi c 'place' %}</span>{% endif %}
+            {% if c.is_24h %}<span class="badge success"><i class="ti ti-clock-24" aria-hidden="true"></i>{% trx '२४ घण्टा' '24 hours' %}</span>
+            {% elif c.hours_ne %}<span><i class="ti ti-clock" aria-hidden="true"></i>{{ c.hours_ne }}</span>{% endif %}
+          </p>
+          {% if c.verified_on %}<p class="ec-verified"><i class="ti ti-rosette-discount-check" aria-hidden="true"></i>{% trx 'नम्बर जाँचिएको' 'Number checked' %} {{ c.verified_on|jdate:LANG }}</p>{% endif %}
+        </div>
+        <div class="ec-actions">
+          <a class="btn btn-primary" href="tel:{{ c.tel }}" aria-label="{% trx 'फोन गर्नुहोस्' 'Call' %} {{ c.phone }}"><i class="ti ti-phone" aria-hidden="true"></i>{{ c.phone|jnum:LANG }}</a>
+          {% if c.phone_alt %}<a class="btn btn-ghost btn-sm" href="tel:{{ c.tel_alt }}"><i class="ti ti-phone" aria-hidden="true"></i>{{ c.phone_alt|jnum:LANG }}</a>{% endif %}
+          <button type="button" class="btn btn-ghost btn-sm" data-copy="{{ c.phone }}"><i class="ti ti-copy" aria-hidden="true"></i>{% trx 'कपी' 'Copy' %}</button>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}
+  <div class="card empty"><i class="ti ti-phone-off"></i><p>{% trx 'नम्बरहरू थपिँदैछन्।' 'Numbers are being added.' %}</p></div>
+  {% endfor %}
+  <p class="muted center" data-ec-none hidden>{% trx 'खोजेको नम्बर भेटिएन।' 'No matching number.' %}</p>
+
+  <div class="notice warn" style="margin-top:2rem"><i class="ti ti-info-circle" aria-hidden="true"></i>
+    <span>{% trx 'कुनै नम्बर नलागेमा वा बदलिएको भए हामीलाई खबर गर्नुहोस्, तुरुन्तै सच्याउँछौँ।' 'If a number does not work or has changed, tell us and we will fix it right away.' %} <a href="{% url 'core:contact' %}">{% trx 'सम्पर्क' 'Contact' %}</a></span></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  const q = document.querySelector('[data-ec-search]');
+  const chips = document.querySelectorAll('[data-ec-kind]');
+  const none = document.querySelector('[data-ec-none]');
+  let kind = '';
+  function apply() {
+    const term = (q.value || '').trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll('[data-ec-group]').forEach((g) => {
+      let n = 0;
+      g.querySelectorAll('.ec-card').forEach((c) => {
+        const ok = (!kind || g.dataset.ecGroup === kind) && (!term || c.dataset.ecText.toLowerCase().includes(term));
+        c.hidden = !ok; if (ok) n++;
+      });
+      g.hidden = n === 0; shown += n;
+    });
+    if (none) none.hidden = shown !== 0;
+  }
+  q && q.addEventListener('input', apply);
+  chips.forEach((c) => c.addEventListener('click', () => {
+    kind = c.dataset.ecKind;
+    chips.forEach((x) => x.classList.toggle('on', x === c));
+    apply();
+  }));
+})();
+</script>
+{% endblock %}

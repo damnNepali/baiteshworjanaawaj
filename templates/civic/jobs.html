@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% trx 'रोजगारी र सूचना' 'Jobs & notices' %}{% endblock %}
+{% block meta_description %}{% trx 'बैतेश्वर र दोलखा नजिक खुलेका जागिर, पार्ट टाइम काम र सरकारी कार्यक्रम — सबैले आवेदन दिन सक्ने।' 'Jobs, part-time work and government programmes near Baiteshwor and Dolakha that anyone can apply for.' %}{% endblock %}
+{% block content %}
+<div class="page-head has-photo" style="--ph:url('{% static 'images/village/mainapokhari-bazar.jpg' %}')"><div class="container">
+  <h1><i class="ti ti-briefcase" aria-hidden="true"></i> {% trx 'रोजगारी र सूचना' 'Jobs & notices' %}</h1>
+  <p>{% trx 'नजिकै कुनै काम खाली भयो वा सरकारले कुनै कार्यक्रम ल्यायो भने यहाँ राखिन्छ। सबैले बराबर जानकारी पाउँछन्, सबैले आवेदन दिन सक्छन्।' 'When a job opens nearby or the government starts a programme, it is posted here. Everyone gets the same information and anyone can apply.' %}</p>
+</div></div>
+<div class="container" style="padding-bottom:2rem">
+  <div class="row" style="margin-bottom:1.2rem">
+    <a class="chip{% if not kind %} on{% endif %}" href="?show={{ show }}">{% trx 'सबै' 'All' %}</a>
+    {% for value, label in kinds %}<a class="chip{% if kind == value %} on{% endif %}" href="?kind={{ value }}&show={{ show }}">{{ label|choice_part:LANG }}</a>{% endfor %}
+    <span style="flex:1"></span>
+    <a class="chip{% if show == 'all' %} on{% endif %}" href="?kind={{ kind }}&show={% if show == 'all' %}open{% else %}all{% endif %}"><i class="ti ti-history" aria-hidden="true"></i>{% trx 'म्याद सकिएका पनि' 'Include closed' %}</a>
+  </div>
+  {% if page.object_list %}
+  <div class="grid grid-3">
+    {% for job in page %}
+    <a class="card lift job-card" href="{{ job.get_absolute_url }}">
+      <div class="row" style="justify-content:space-between">
+        <span class="badge info">{{ job.get_kind_display|choice_part:LANG }}</span>
+        {% if job.is_demo %}<span class="badge demo-tag">Demo</span>{% endif %}
+        {% if not job.is_open %}<span class="badge muted">{% trx 'म्याद सकियो' 'Closed' %}</span>{% endif %}
+      </div>
+      <h3>{% bi job 'title' %}</h3>
+      <p class="muted" style="margin:0">{{ job.organization }}</p>
+      <ul class="job-facts">
+        {% if job.place %}<li><i class="ti ti-map-pin" aria-hidden="true"></i>{{ job.place }}</li>{% endif %}
+        <li><i class="ti ti-users" aria-hidden="true"></i>{{ job.positions|jnum:LANG }} {% trx 'जना' 'positions' %}</li>
+        {% if job.salary %}<li><i class="ti ti-cash" aria-hidden="true"></i>{{ job.salary }}</li>{% endif %}
+        {% if job.deadline %}<li><i class="ti ti-calendar-due" aria-hidden="true"></i>{% trx 'अन्तिम मिति' 'Deadline' %} {{ job.deadline|jdate:LANG }}</li>{% endif %}
+      </ul>
+    </a>
+    {% endfor %}
+  </div>
+  {% include 'partials/pagination.html' %}
+  {% else %}
+  <div class="card empty"><i class="ti ti-briefcase-off"></i><h3>{% trx 'अहिले कुनै सूचना छैन' 'No openings right now' %}</h3><p>{% trx 'नयाँ काम खुलेपछि यहाँ देखिनेछ। चाँडै फेरि हेर्नुहोस्।' 'New openings will appear here. Check back soon.' %}</p><a class="btn btn-primary" href="{% url 'civic:training' %}">{% trx 'तबसम्म तालिम लिनुहोस्' 'Join a training meanwhile' %}</a></div>
+  {% endif %}
+</div>
+{% endblock %}

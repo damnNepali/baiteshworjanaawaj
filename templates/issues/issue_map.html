@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% load l10n %}
+{% block title %}{% trx 'समस्याको नक्सा' 'Issue map' %}{% endblock %}
+{% block extra_head %}{% include 'partials/leaflet_css.html' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <h1>{% trx 'समस्याको नक्सा' 'Issue map' %}</h1>
+  <p>{% trx 'वडाभरिका प्रमाणित समस्या एकै नक्सामा। रङ र आइकन दुवैले स्थिति देखाउँछन्।' 'All verified issues in the ward on one map. Both colour and icon show the status.' %}</p>
+</div></div>
+<div class="container" style="padding-bottom:2rem">
+  <form id="map-filters" class="card card-flat" style="margin-bottom:1rem">
+    <div class="filters">
+      <div class="field"><label for="m-cat">{% trx 'वर्ग' 'Category' %}</label><select class="input" id="m-cat" name="category"><option value="">{% trx 'सबै' 'All' %}</option>{% for c in categories %}<option value="{{ c.slug }}">{% bi c 'name' %}</option>{% endfor %}</select></div>
+      <div class="field"><label for="m-status">{% trx 'स्थिति' 'Status' %}</label><select class="input" id="m-status" name="status"><option value="">{% trx 'सबै' 'All' %}</option>{% for s in statuses %}<option value="{{ s.value }}">{{ s.value|status_label:LANG }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="m-tole">{% trx 'टोल' 'Tole' %}</label><select class="input" id="m-tole" name="tole"><option value="">{% trx 'सबै' 'All' %}</option>{% for t in toles %}<option value="{{ t.id }}">{% bi t 'name' %}</option>{% endfor %}</select></div>
+      <div class="field"><label for="m-from">{% trx 'मितिदेखि' 'From' %}</label><input class="input" id="m-from" type="date" name="date_from"></div>
+      <div class="field"><label for="m-to">{% trx 'मितिसम्म' 'To' %}</label><input class="input" id="m-to" type="date" name="date_to"></div>
+      <div class="field"><button class="btn btn-ghost" type="reset"><i class="ti ti-refresh" aria-hidden="true"></i>{% trx 'रिसेट' 'Reset' %}</button></div>
+    </div>
+  </form>
+  <div class="map-box h-full" style="position:relative">
+    <form class="map-tools" role="search"><input class="input" id="map-search" type="search" placeholder="{% trx 'स्थान खोज्नुहोस्…' 'Search a place…' %}" aria-label="{% trx 'स्थान खोज्नुहोस्' 'Search a place' %}"><button class="btn btn-primary" type="submit" aria-label="{% trx 'खोज्नुहोस्' 'Search' %}"><i class="ti ti-search"></i></button></form>
+    <div id="issue-map" style="height:100%" role="region" aria-label="{% trx 'समस्याहरूको नक्सा' 'Map of issues' %}"></div>
+  </div>
+  <p class="muted" style="margin-top:.8rem"><strong id="map-count">0</strong> {% trx 'समस्या नक्सामा देखिँदै छन्।' 'issues shown on the map.' %} <span id="map-empty" hidden>{% trx 'यो फिल्टरमा कुनै समस्या छैन।' 'No issues match these filters.' %}</span></p>
+  {% include 'partials/map_legend.html' %}
+</div>
+{% endblock %}
+{% block extra_js %}
+{% include 'partials/leaflet_js.html' %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    JN.initIssueMap({ id: 'issue-map', api: "{% url 'issues:api_map_data' %}", lat: {{ WARD.lat|unlocalize }}, lng: {{ WARD.lng|unlocalize }}, zoom: 12, filterForm: 'map-filters' });
+  });
+</script>
+{% endblock %}

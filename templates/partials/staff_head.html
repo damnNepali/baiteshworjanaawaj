@@ -1,0 +1,12 @@
+<div class="page-head"><div class="container">
+  <h1>{% trx 'समीक्षा केन्द्र' 'Moderation centre' %}</h1>
+  <nav class="dash-tabs" style="margin:1rem 0 0" aria-label="{% trx 'समीक्षा मेनु' 'Moderation menu' %}">
+    <a href="{% url 'dashboard:staff_home' %}" {% if active == 'home' %}aria-current="page"{% endif %}><i class="ti ti-layout-dashboard"></i>{% trx 'सारांश' 'Overview' %}</a>
+    <a href="{% url 'dashboard:staff_queue' %}" {% if active == 'queue' %}aria-current="page"{% endif %}><i class="ti ti-inbox"></i>{% trx 'लाइन' 'Queue' %}</a>
+    <a href="{% url 'dashboard:staff_flags' %}" {% if active == 'flags' %}aria-current="page"{% endif %}><i class="ti ti-flag"></i>{% trx 'फ्ल्याग' 'Flags' %}</a>
+    <a href="{% url 'candidate:staff_suggestions' %}" {% if active == 'suggestions' %}aria-current="page"{% endif %}><i class="ti ti-message-heart"></i>{% trx 'सुझाव' 'Suggestions' %}</a>
+    <a href="{% url 'admin:app_list' 'civic' %}"><i class="ti ti-building-community"></i>{% trx 'नागरिक सेवा' 'Citizen services' %}</a>
+    <a href="{% url 'dashboard:staff_audit' %}" {% if active == 'audit' %}aria-current="page"{% endif %}><i class="ti ti-history"></i>{% trx 'अडिट लग' 'Audit log' %}</a>
+    <a href="{% url 'admin:index' %}"><i class="ti ti-settings"></i>Admin</a>
+  </nav>
+</div></div>

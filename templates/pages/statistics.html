@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load l10n %}
+{% block title %}{% trx 'तथ्यांक' 'Statistics' %}{% endblock %}
+{% block meta_description %}{% trx 'बैतिश्वर–४ का समस्याहरूको वर्ग, टोल र समयअनुसार सार्वजनिक तथ्यांक।' 'Public statistics of issues in Baiteshwor Ward 4 by category, tole and time.' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'सार्वजनिक तथ्यांक' 'Public statistics' %}</h1><p>{% trx 'गोपनीय जानकारी बिना, समग्र संख्या मात्र। कुनै व्यक्ति वा प्रतिनिधिको दर्जा गरिँदैन।' 'Aggregated numbers only, with no personal data. No person or representative is ranked.' %}</p></div></div>
+<div class="container" style="padding-bottom:2rem">
+  <div class="kpis">
+    <div class="kpi" style="--tone-fg:var(--info-fg)"><div class="n" data-count="{{ stats.total }}">{{ stats.total }}</div><div class="l">{% trx 'कुल रिपोर्ट' 'Total reports' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--violet-fg)"><div class="n" data-count="{{ stats.verified }}">{{ stats.verified }}</div><div class="l">{% trx 'प्रमाणित' 'Verified' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--amber-fg)"><div class="n" data-count="{{ stats.in_progress }}">{{ stats.in_progress }}</div><div class="l">{% trx 'काम भइरहेको' 'In progress' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--success-fg)"><div class="n" data-count="{{ stats.resolved }}">{{ stats.resolved }}</div><div class="l">{% trx 'समाधान भएको' 'Resolved' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--warn-fg)"><div class="n" data-count="{{ stats.pending }}">{{ stats.pending }}</div><div class="l">{% trx 'समीक्षामा' 'Under review' %}</div></div>
+    <div class="kpi"><div class="n">{% if stats.avg_resolution_days is None %}—{% else %}<span data-count="{{ stats.avg_resolution_days|unlocalize }}" data-decimals="1">{{ stats.avg_resolution_days }}</span>{% endif %}</div><div class="l">{% trx 'औसत समाधान दिन' 'Avg. days to resolve' %}</div></div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card chart-card reveal"><h3>{% trx 'वर्गअनुसार' 'By category' %}</h3><div><canvas id="chart-category" role="img" aria-label="{% trx 'वर्गअनुसार चार्ट' 'Category chart' %}"></canvas></div></div>
+    <div class="card chart-card reveal"><h3>{% trx 'टोलअनुसार' 'By tole' %}</h3><div><canvas id="chart-tole" role="img" aria-label="{% trx 'टोलअनुसार चार्ट' 'Tole chart' %}"></canvas></div></div>
+  </div>
+  <div class="card chart-card reveal" style="margin-top:1.25rem"><h3>{% trx 'मासिक रिपोर्ट' 'Reports per month' %}</h3><div><canvas id="chart-monthly" role="img" aria-label="{% trx 'मासिक चार्ट' 'Monthly chart' %}"></canvas></div></div>
+  <p class="muted" style="margin-top:1rem"><i class="ti ti-code"></i> {% trx 'यही तथ्यांक JSON मा:' 'The same data as JSON:' %} <a href="{% url 'issues:api_statistics' %}">/api/statistics/</a></p>
+</div>
+{{ stats.chart|json_script:'chart-data' }}
+{% endblock %}
+{% block extra_js %}{% include 'partials/chart_js.html' %}{% endblock %}

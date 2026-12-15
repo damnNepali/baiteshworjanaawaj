@@ -1,0 +1,11 @@
+<div class="hero-video" aria-hidden="true">
+  {% if hero_media.src %}
+  <video autoplay muted loop playsinline preload="auto" poster="{{ hero_media.poster }}" data-hero-video>
+    {% if hero_media.src_small %}<source src="{{ hero_media.src_small }}" type="video/mp4" media="(max-width: 700px)">{% endif %}
+    <source src="{{ hero_media.src }}" type="{% if hero_media.src|slice:'-5:' == '.webm' %}video/webm{% else %}video/mp4{% endif %}">
+  </video>
+  {% else %}
+  <img class="hero-drift" src="{{ hero_media.poster }}" alt="" fetchpriority="high">
+  {% endif %}
+</div>
+<div class="hero-shade" aria-hidden="true"></div>

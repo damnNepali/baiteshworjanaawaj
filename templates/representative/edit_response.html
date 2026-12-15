@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'प्रतिक्रिया सम्पादन' 'Edit response' %}{% endblock %}
+{% block content %}
+<div class="container-narrow" style="padding:2rem 0"><form class="card" method="post" novalidate data-once>{% csrf_token %}
+  <h1 style="font-size:1.6rem">{% trx 'प्रतिक्रिया सम्पादन' 'Edit response' %}</h1><p class="muted">{{ response.issue.tracking_code }} · {{ response.issue.title }}</p>
+  {% include 'partials/field.html' with field=form.response label='प्रतिक्रिया / Response' %}
+  {% include 'partials/field.html' with field=form.proposed_action label='प्रस्तावित कार्य / Proposed action' hide_required=True %}
+  {% include 'partials/field.html' with field=form.expected_timeline label='अपेक्षित समयसीमा / Expected timeline' hide_required=True %}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{% trx 'सुरक्षित गर्नुहोस्' 'Save changes' %}</button><a class="btn btn-ghost" href="{% url 'representatives:responses' %}">{% trx 'रद्द' 'Cancel' %}</a></div></form></div>
+{% endblock %}

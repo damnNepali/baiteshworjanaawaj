@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'प्रोफाइल' 'Profile' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'प्रोफाइल' 'Profile' %}</h1></div></div>
+<div class="container" style="padding-bottom:2rem">
+  {% include 'partials/dash_tabs.html' with active='profile' %}
+  <form class="card" method="post" novalidate data-once style="max-width:560px">{% csrf_token %}
+    {% include 'partials/field.html' with field=form.first_name label='पूरा नाम / Full name' hide_required=True %}
+    {% include 'partials/field.html' with field=form.email label='इमेल / Email' hide_required=True %}
+    {% include 'partials/field.html' with field=form.phone label='फोन / Phone' hide_required=True %}
+    {% include 'partials/field.html' with field=form.language label='भाषा / Language' hide_required=True %}
+    <button class="btn btn-primary" type="submit">{% trx 'सुरक्षित गर्नुहोस्' 'Save changes' %}</button></form>
+</div>
+{% endblock %}

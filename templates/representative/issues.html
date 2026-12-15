@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'समस्याहरू' 'Issues' %}{% endblock %}
+{% block content %}
+{% include 'partials/rep_head.html' with active='issues' %}
+<div class="container" style="padding-bottom:2rem">
+  <form method="get" class="filters card card-flat" style="margin-bottom:1rem">
+    <div class="field"><label for="q">{% trx 'खोज्नुहोस्' 'Search' %}</label><input class="input" id="q" name="q" value="{{ params.q }}"></div>
+    <div class="field"><label for="c">{% trx 'वर्ग' 'Category' %}</label><select class="input" id="c" name="category"><option value="">{% trx 'सबै' 'All' %}</option>{% for c in categories %}<option value="{{ c.slug }}" {% if params.category == c.slug %}selected{% endif %}>{% bi c 'name' %}</option>{% endfor %}</select></div>
+    <div class="field"><label for="s">{% trx 'स्थिति' 'Status' %}</label><select class="input" id="s" name="status"><option value="">{% trx 'सबै' 'All' %}</option>{% for s in statuses %}<option value="{{ s.value }}" {% if params.status == s.value %}selected{% endif %}>{{ s.value|status_label:LANG }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="t">{% trx 'टोल' 'Tole' %}</label><select class="input" id="t" name="tole"><option value="">{% trx 'सबै' 'All' %}</option>{% for t in toles %}<option value="{{ t.id }}" {% if params.tole == t.id|stringformat:'s' %}selected{% endif %}>{% bi t 'name' %}</option>{% endfor %}</select></div>
+    <div class="field"><button class="btn btn-primary" type="submit">{% trx 'फिल्टर' 'Filter' %}</button></div>
+  </form>
+  {% include 'partials/rep_table.html' with items=page.object_list %}
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

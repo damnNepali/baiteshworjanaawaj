@@ -1,0 +1,9 @@
+Django>=5.2,<5.3
+Pillow>=10.3
+python-dotenv>=1.0
+whitenoise>=6.6
+qrcode>=7.4
+nepali-datetime>=1.0.8
+# Production extras (optional):
+# psycopg[binary]>=3.1
+# gunicorn>=22.0

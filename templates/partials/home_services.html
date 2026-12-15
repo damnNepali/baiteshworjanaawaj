@@ -1,0 +1,67 @@
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    {% if quick_numbers %}
+    <div class="sos-strip reveal">
+      <div class="sos-title"><i class="ti ti-urgent" aria-hidden="true"></i><div><strong>{% trx 'आपतकालीन नम्बर' 'Emergency numbers' %}</strong><span>{% trx 'छोएर सिधै फोन गर्नुहोस्' 'Tap to call' %}</span></div></div>
+      <div class="sos-calls">
+        {% for c in quick_numbers %}<a class="sos-call" href="tel:{{ c.tel }}"><b>{{ c.phone|jnum:LANG }}</b><span>{% bi c 'name' %}</span></a>{% endfor %}
+      </div>
+      <a class="btn btn-ghost btn-sm" href="{% url 'civic:emergency' %}">{% trx 'जिल्लाका सबै नम्बर' 'All district numbers' %}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% endif %}
+
+    <div class="section-head reveal" style="margin-top:2.5rem">
+      <div><h2>{% trx 'नागरिक सेवा' 'Citizen services' %}</h2><p>{% trx 'कसैको पावर नलगाई, सबै जानकारी सबैका लागि एकै ठाउँमा।' 'Everything in one place, for everyone, without needing anyone’s connections.' %}</p></div>
+    </div>
+    <div class="svc-grid">
+      <a class="svc-tile reveal" style="--svc:#D6455D" href="{% url 'civic:emergency' %}">
+        <span class="svc-icon"><i class="ti ti-phone-call" aria-hidden="true"></i></span>
+        <strong>{% trx 'आपतकालीन सम्पर्क' 'Emergency contacts' %}</strong>
+        <span>{% trx 'प्रहरी, अस्पताल, एम्बुलेन्स, अध्यक्ष, मेयर — जिल्लाभरका नम्बर।' 'Police, hospitals, ambulances, chairs and mayors across the district.' %}</span>
+      </a>
+      <a class="svc-tile reveal" style="--svc:#2F6FD0;--rd:60ms" href="{% url 'civic:jobs' %}">
+        <span class="svc-icon"><i class="ti ti-briefcase" aria-hidden="true"></i></span>
+        <strong>{% trx 'रोजगारी र सूचना' 'Jobs & notices' %}</strong>
+        <span>{% trx 'नजिकै खुलेका जागिर र सरकारी कार्यक्रममा सबैले आवेदन दिन सक्ने।' 'Nearby vacancies and government programmes anyone can apply for.' %}</span>
+      </a>
+      <a class="svc-tile reveal" style="--svc:#7A55D6;--rd:120ms" href="{% url 'civic:training' %}">
+        <span class="svc-icon"><i class="ti ti-school" aria-hidden="true"></i></span>
+        <strong>{% trx 'सीप तालिम' 'Skills training' %}</strong>
+        <span>{% trx 'AI, कन्टेन्ट क्रिएसन, भिडियो/फोटो सम्पादन — पढ्दै काम गर्न चाहनेलाई।' 'AI, content creation, video and photo editing for students who want part-time work.' %}</span>
+      </a>
+      <a class="svc-tile reveal" style="--svc:#1B8F62;--rd:180ms" href="{% url 'civic:budget' %}">
+        <span class="svc-icon"><i class="ti ti-report-money" aria-hidden="true"></i></span>
+        <strong>{% trx 'बजेट पारदर्शिता' 'Budget transparency' %}</strong>
+        <span>{% trx 'कहाँबाट कति आयो, कहाँ कति खर्च भयो, टेन्डर कसलाई — सबै खुला।' 'Where money came from, where it went and who got the tender.' %}</span>
+      </a>
+      <a class="svc-tile reveal" style="--svc:#D98E00;--rd:240ms" href="{% url 'civic:ideas' %}">
+        <span class="svc-icon"><i class="ti ti-bulb" aria-hidden="true"></i></span>
+        <strong>{% trx 'जनताको सुझाव' 'Citizens’ ideas' %}</strong>
+        <span>{% trx 'सुझाव दिनुहोस्, अरूको सुझावलाई समर्थन गर्नुहोस्।' 'Share ideas and support the ones you like.' %}</span>
+      </a>
+    </div>
+
+    {% if latest_jobs or trainings %}
+    <div class="grid grid-2" style="margin-top:2rem">
+      {% if latest_jobs %}
+      <div class="card reveal">
+        <h3><i class="ti ti-briefcase" aria-hidden="true"></i> {% trx 'भर्खर खुलेका काम' 'New openings' %}</h3>
+        <ul class="mini-list">
+          {% for j in latest_jobs %}<li><a href="{{ j.get_absolute_url }}"><strong>{% bi j 'title' %}</strong><span>{{ j.organization }}{% if j.deadline %} · {% trx 'अन्तिम मिति' 'Deadline' %} {{ j.deadline|jdate:LANG }}{% endif %}</span></a></li>{% endfor %}
+        </ul>
+        <a class="btn btn-ghost btn-sm" href="{% url 'civic:jobs' %}">{% trx 'सबै काम' 'All jobs' %}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% endif %}
+      {% if trainings %}
+      <div class="card reveal" style="--rd:80ms">
+        <h3><i class="ti ti-school" aria-hidden="true"></i> {% trx 'दर्ता खुला तालिम' 'Trainings open now' %}</h3>
+        <div class="row" style="margin-bottom:1rem">
+          {% for t in trainings %}<a class="chip" href="{% url 'civic:training_detail' t.pk %}">{% bi t 'title' %}</a>{% endfor %}
+        </div>
+        <a class="btn btn-ghost btn-sm" href="{% url 'civic:training' %}">{% trx 'तालिम हेर्नुहोस्' 'See trainings' %}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>

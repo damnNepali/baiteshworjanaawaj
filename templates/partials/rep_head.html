@@ -1,0 +1,9 @@
+<div class="page-head"><div class="container">
+  <h1>{% trx 'प्रतिनिधि केन्द्र' 'Representative desk' %}</h1>
+  <nav class="dash-tabs" style="margin:1rem 0 0" aria-label="{% trx 'प्रतिनिधि मेनु' 'Representative menu' %}">
+    <a href="{% url 'representatives:dashboard' %}" {% if active == 'home' %}aria-current="page"{% endif %}><i class="ti ti-layout-dashboard"></i>{% trx 'सारांश' 'Overview' %}</a>
+    <a href="{% url 'representatives:issues' %}" {% if active == 'issues' %}aria-current="page"{% endif %}><i class="ti ti-list-details"></i>{% trx 'समस्याहरू' 'Issues' %}</a>
+    <a href="{% url 'representatives:responses' %}" {% if active == 'responses' %}aria-current="page"{% endif %}><i class="ti ti-messages"></i>{% trx 'मेरा प्रतिक्रिया' 'My responses' %}</a>
+    <a href="{% url 'dashboard:home' %}"><i class="ti ti-user"></i>{% trx 'मेरो खाता' 'My account' %}</a>
+  </nav>
+</div></div>

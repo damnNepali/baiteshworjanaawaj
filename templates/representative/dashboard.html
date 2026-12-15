@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'प्रतिनिधि ड्यासबोर्ड' 'Representative dashboard' %}{% endblock %}
+{% block content %}
+{% include 'partials/rep_head.html' with active='home' %}
+<div class="container" style="padding-bottom:2rem">
+  <p class="muted">{{ rep.name }} · {{ rep.position }} · {{ rep.organization }}</p>
+  <div class="kpis">
+    <div class="kpi" style="--tone-fg:var(--violet-fg)"><div class="n">{{ awaiting }}</div><div class="l">{% trx 'तपाईंको प्रतिक्रिया पर्खिरहेका' 'Awaiting your response' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--info-fg)"><div class="n">{{ my_responses }}</div><div class="l">{% trx 'तपाईंले दिएका प्रतिक्रिया' 'Responses you gave' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--amber-fg)"><div class="n">{{ in_progress }}</div><div class="l">{% trx 'काम भइरहेका समस्या' 'Issues in progress' %}</div></div>
+  </div>
+  <h2>{% trx 'हालका प्रमाणित समस्या' 'Recently verified issues' %}</h2>
+  {% include 'partials/rep_table.html' with items=recent %}
+</div>
+{% endblock %}

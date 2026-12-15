@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'गोपनीयता नीति' 'Privacy policy' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'गोपनीयता नीति' 'Privacy policy' %}</h1><p>{% trx 'हामीले कस्तो जानकारी लिन्छौँ र कसरी सुरक्षित राख्छौँ।' 'What we collect and how we protect it.' %}</p></div></div>
+<div class="container" style="padding-bottom:2rem"><div class="prose">
+  <h2>{% trx 'हामीले संकलन गर्ने जानकारी' 'What we collect' %}</h2>
+  <ul><li>{% trx 'रिपोर्टको शीर्षक, विवरण, वर्ग, स्थान र फोटो/भिडियो।' 'The report title, description, category, location and photos/videos.' %}</li><li>{% trx 'रिपोर्टरको नाम, फोन नम्बर र (ऐच्छिक) इमेल।' 'The reporter’s name, phone number and (optional) email.' %}</li><li>{% trx 'खाता खोल्दा प्रयोगकर्ता नाम र पासवर्ड (पासवर्ड सुरक्षित रूपमा hash गरिन्छ)।' 'Username and password if you create an account (passwords are stored hashed).' %}</li></ul>
+  <h2>{% trx 'सार्वजनिक के देखिन्छ' 'What is public' %}</h2>
+  <p>{% trx 'प्रमाणित समस्याको शीर्षक, विवरण, वर्ग, टोल/स्थान, फोटो र प्रगति सार्वजनिक हुन्छ। तपाईंले “नाम नदेखाउनुहोस्” छान्नुभयो भने रिपोर्टर गोप्य देखिन्छ। फोन नम्बर र इमेल कहिल्यै सार्वजनिक हुँदैन।' 'The title, description, category, tole/location, photos and progress of a verified issue are public. If you choose to hide your name, the reporter appears as anonymous. Phone numbers and email addresses are never public.' %}</p>
+  <h2>{% trx 'फोटोको सुरक्षा' 'Photo safety' %}</h2>
+  <p>{% trx 'अपलोड गरिएका फोटो पुनः सुरक्षित रूपमा सेभ गरिन्छ र क्यामेराको GPS/EXIF जानकारी हटाइन्छ। कृपया अरूको अनुहार, नम्बर प्लेट वा निजी कागजात देखिने फोटो नपठाउनुहोस्।' 'Uploaded photos are re-saved safely and camera GPS/EXIF data is removed. Please avoid photos that show people’s faces, number plates or private documents.' %}</p>
+  <h2>{% trx 'कसले हेर्न सक्छ' 'Who can see private data' %}</h2>
+  <p>{% trx 'रिपोर्टरको सम्पर्क विवरण प्रमाणित समीक्षक र प्रशासकले मात्र हेर्न सक्छन्। सबै समीक्षा कारबाही अडिट लगमा रेकर्ड हुन्छ।' 'Reporter contact details are visible only to reviewers and administrators. Every moderation action is recorded in an audit log.' %}</p>
+  <h2>{% trx 'तपाईंका अधिकार' 'Your choices' %}</h2>
+  <p>{% trx 'आफ्नो रिपोर्ट वा जानकारी हटाउन चाहनुभए सम्पर्क पृष्ठबाट अनुरोध पठाउनुहोस्।' 'To ask for a report or your data to be removed, contact us through the contact page.' %}</p>
+  <p class="muted" style="font-size:.92rem">{% trx 'नोट: यो नमुना नीति हो। सञ्चालक निकायले यसलाई आफ्नो कानूनी आवश्यकताअनुसार समीक्षा गर्नुपर्छ।' 'Note: this is a starter policy. The operating organisation should review it against its legal requirements.' %}</p>
+</div></div>
+{% endblock %}

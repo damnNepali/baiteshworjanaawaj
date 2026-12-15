@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% bi candidate 'name' %} · {% trx 'परिचय' 'Profile' %}{% endblock %}
+{% block meta_description %}{% bi candidate 'tagline' %}. {% bi candidate 'intro' %}{% endblock %}
+{% block og_title %}{% bi candidate 'name' %} — {% bi candidate 'position' %}{% endblock %}
+{% block og_description %}{% bi candidate 'tagline' %}{% endblock %}
+{% block og_image %}{{ SITE_URL }}{% if candidate.photo %}{{ candidate.photo.url }}{% else %}{% static 'images/binod-kumar-dahal.jpg' %}{% endif %}{% endblock %}
+{% block content %}
+<section class="cand-hero">
+  <div class="container cand-grid">
+    <div class="cand-text">
+      <span class="hero-eyebrow"><i class="ti ti-flag-3" aria-hidden="true"></i>{% bi candidate 'party' %}</span>
+      <h1>{% bi candidate 'name' %}</h1>
+      <p class="cand-pos">{% bi candidate 'position' %}</p>
+      <p class="tagline">{% bi candidate 'tagline' %}</p>
+      <p class="subtitle">{% bi candidate 'intro' %}</p>
+      <div class="hero-actions">
+        <a class="btn btn-accent btn-lg" href="#suggest"><i class="ti ti-message-heart" aria-hidden="true"></i>{% trx 'सुझाव / प्रतिक्रिया दिनुहोस्' 'Send a suggestion' %}</a>
+        <a class="btn btn-glass btn-lg" href="{% url 'issues:report' %}"><i class="ti ti-camera-plus" aria-hidden="true"></i>{% trx 'समस्या रिपोर्ट गर्नुहोस्' 'Report a problem' %}</a>
+      </div>
+    </div>
+    <figure class="cand-photo">
+      <img src="{% if candidate.photo %}{{ candidate.photo.url }}{% else %}{% static 'images/binod-kumar-dahal.jpg' %}{% endif %}" width="900" height="1200" alt="{% bi candidate 'name' %}">
+      <figcaption><strong>{% bi candidate 'name' %}</strong><span>{% bi candidate 'position' %}</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+{% if highlights %}
+<section class="stats-strip" aria-label="{% trx 'मुख्य तथ्य' 'Key facts' %}" style="margin-top:-2.2rem">
+  <div class="container"><div class="stats-grid">
+    {% for h in highlights %}
+    <div class="stat reveal" style="--rd:{{ forloop.counter0 }}00ms"><div><div class="stat-num" style="font-size:clamp(1.5rem,2.6vw,2rem)">{% bi h 'number' %}</div><div class="stat-label">{% bi h 'label' %}</div></div></div>
+    {% endfor %}
+  </div></div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container detail-grid" style="align-items:start">
+    <div>
+      <h2 class="reveal">{% trx 'जीवन यात्रा' 'Life journey' %}</h2>
+      <p class="muted reveal" style="max-width:56ch">{% trx 'गरिबीबाट सुरु भएर प्रविधिमार्फत समुदायको सेवासम्मको यात्रा।' 'From poverty to serving the community through technology.' %}</p>
+      <div class="card reveal" style="margin-top:1.2rem">
+        <ol class="timeline">
+          {% for m in milestones %}
+          {% cycle 'info' 'amber' 'success' 'violet' as tone silent %}
+          <li class="tl-item" style="--i:{{ forloop.counter0 }};--tone-bg:var(--{{ tone }}-bg);--tone-fg:var(--{{ tone }}-fg)">
+            <span class="tl-dot" style="--i:{{ forloop.counter0 }}"><i class="ti {{ m.icon }}" aria-hidden="true"></i></span>
+            <div class="tl-date">{% bi m 'label' %}</div>
+            <div class="tl-title">{% bi m 'title' %}</div>
+            <p class="tl-text" style="color:var(--ink);opacity:.82">{% bi m 'text' %}</p>
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+    <div class="stack sticky-col">
+      <div class="vision-card reveal">
+        <span class="vision-icon"><i class="ti ti-bulb" aria-hidden="true"></i></span>
+        <h2>{% trx 'आजको सोच' 'Vision' %}</h2>
+        {% for para in vision_paragraphs %}<p>{{ para }}</p>{% endfor %}
+        <a class="btn btn-accent" href="{% url 'issues:report' %}"><i class="ti ti-plus" aria-hidden="true"></i>{% trx 'आफ्नो समस्या शेयर गर्नुहोस्' 'Share your problem' %}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="suggest" style="padding-top:0;scroll-margin-top:90px">
+  <div class="container" style="max-width:860px">
+    <div class="card reveal" style="padding:clamp(1.3rem,3vw,2.2rem)">
+      <h2><i class="ti ti-message-heart" aria-hidden="true"></i> {% trx 'सुझाव, प्रतिक्रिया वा सल्लाह' 'Suggestions, feedback or advice' %}</h2>
+      <p class="muted">{% trx 'बिनोद कुमार दाहाल र उहाँको टोलीका लागि तपाईंको सुझाव, प्रतिक्रिया, सल्लाह वा शुभकामना यहाँ लेख्नुहोस्। नाम, फोन र इमेल ऐच्छिक छन् र सार्वजनिक हुँदैनन्।' 'Write your suggestion, feedback, advice or good wishes for Binod Kumar Dahal and his team. Name, phone and email are optional and never made public.' %}</p>
+      <form method="post" action="{% url 'candidate:profile' %}#suggest" novalidate data-once>
+        {% csrf_token %}
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        {{ form.non_field_errors }}
+        <div class="field">
+          <span class="label">{% trx 'के पठाउँदै हुनुहुन्छ?' 'What are you sending?' %}</span>
+          <div class="kind-pick" role="radiogroup">
+            {% for value, label in form.fields.kind.choices %}
+            <label><input type="radio" name="kind" value="{{ value }}" {% if form.kind.value == value or not form.kind.value and forloop.first %}checked{% endif %}><span>
+              {% if value == 'SUGGESTION' %}<i class="ti ti-bulb"></i>{% trx 'सुझाव' 'Suggestion' %}
+              {% elif value == 'FEEDBACK' %}<i class="ti ti-message-2"></i>{% trx 'प्रतिक्रिया' 'Feedback' %}
+              {% elif value == 'ADVICE' %}<i class="ti ti-compass"></i>{% trx 'सल्लाह' 'Advice' %}
+              {% else %}<i class="ti ti-heart"></i>{% trx 'शुभकामना' 'Good wishes' %}{% endif %}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+        {% include 'partials/field.html' with field=form.message label='तपाईंको सन्देश / Your message' %}
+        <div class="grid grid-2">
+          {% include 'partials/field.html' with field=form.name label='नाम (ऐच्छिक) / Name (optional)' hide_required=True %}
+          {% include 'partials/field.html' with field=form.tole_text label='टोल / ठाउँ (ऐच्छिक) / Tole or place (optional)' hide_required=True %}
+          {% include 'partials/field.html' with field=form.phone label='फोन (ऐच्छिक) / Phone (optional)' hide_required=True %}
+          {% include 'partials/field.html' with field=form.email label='इमेल (ऐच्छिक) / Email (optional)' hide_required=True %}
+        </div>
+        <button class="btn btn-primary btn-lg" type="submit"><i class="ti ti-send"></i>{% trx 'पठाउनुहोस्' 'Send' %}</button>
+      </form>
+    </div>
+    <p class="muted center" style="margin-top:1.2rem;font-size:.92rem"><i class="ti ti-info-circle"></i> {% trx 'यो पृष्ठ बिनोद कुमार दाहालको अभियानसम्बन्धी जानकारी हो। यो आधिकारिक सरकारी वेबसाइट होइन।' 'This page is campaign information about Binod Kumar Dahal. It is not an official government website.' %}</p>
+  </div>
+</section>
+{% endblock %}

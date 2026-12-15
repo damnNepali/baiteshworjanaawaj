@@ -1,0 +1,23 @@
+{% load static %}
+<section class="section village" aria-labelledby="village-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <div>
+        <span class="eyebrow-dark"><i class="ti ti-drone" aria-hidden="true"></i>{% trx 'ड्रोन दृश्य' 'Drone views' %}</span>
+        <h2 id="village-title">{% trx 'हाम्रो बैतेश्वर, आकाशबाट' 'Our Baiteshwor, from the sky' %}</h2>
+        <p>{% trx 'गरा, बस्ती, बजार र बाटो — हामीले बचाउनु र बनाउनु पर्ने हाम्रो साझा घर। फोटो छोएर ठूलो हेर्नुहोस्।' 'Terraces, homes, the bazaar and our roads: the shared home we must protect and build. Tap a photo to enlarge it.' %}</p>
+      </div>
+      {% if hero_media.film or hero_media.watch_embed %}<button type="button" class="btn btn-primary" data-open-dialog="drone-dialog"><i class="ti ti-player-play" aria-hidden="true"></i>{% trx 'पूरा भिडियो हेर्नुहोस्' 'Watch the full film' %}</button>{% endif %}
+    </div>
+  </div>
+  <div class="village-scroller" tabindex="0" role="region" aria-label="{% trx 'गाउँका फोटोहरू' 'Village photos' %}">
+    <div class="village-grid">
+      {% for file, ne, en in village_photos %}
+      <a class="vg-item{% if forloop.first %} vg-big{% endif %}" href="{% static 'images/village/'|add:file|add:'.jpg' %}" data-lightbox>
+        <img src="{% static 'images/village/'|add:file|add:'-sm.jpg' %}" srcset="{% static 'images/village/'|add:file|add:'-sm.jpg' %} 640w, {% static 'images/village/'|add:file|add:'.jpg' %} 1600w" sizes="(max-width: 700px) 80vw, {% if forloop.first %}50vw{% else %}25vw{% endif %}" width="640" height="360" loading="lazy" decoding="async" alt="{% if LANG == 'en' %}{{ en }}{% else %}{{ ne }}{% endif %}">
+        <span class="vg-cap">{% if LANG == 'en' %}{{ en }}{% else %}{{ ne }}{% endif %}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>

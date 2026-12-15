@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% trx 'जनबहस' 'Public debate' %}{% endblock %}
+{% block meta_description %}{% trx 'हाम्रो गाउँका विषयमा खुला बहस: आफ्नो मत दिनुहोस्, विचार लेख्नुहोस्, अरूको तर्क पढ्नुहोस्। लगइन चाहिँदैन।' 'Open debate on local issues: vote, write your view and read others’. No login needed.' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <h1><i class="ti ti-messages" aria-hidden="true"></i> {% trx 'जनबहस' 'Public debate' %}</h1>
+  <p>{% trx 'फेसबुकमा कसले के भन्यो सबैले देख्दैनन्। यहाँ एउटै विषयमा दुवै पक्षका कुरा सँगै राखिन्छन्: मत दिनुहोस्, आफ्नो विचार लेख्नुहोस्, अरूको तर्कमा प्रतिक्रिया दिनुहोस्। लगइन वा साइनअप चाहिँदैन।' 'On Facebook not everyone sees who said what. Here both sides of one topic sit side by side: vote, write your view and reply to others. No login or sign-up needed.' %}</p>
+</div></div>
+<div class="container" style="padding-bottom:2.5rem">
+  {% if topics %}
+  <div class="grid grid-2">
+    {% for t in topics %}
+    <a class="card db-topic-card" href="{{ t.get_absolute_url }}">
+      <div class="row" style="gap:.4rem">
+        {% if t.is_open %}<span class="badge success"><i class="ti ti-point-filled" aria-hidden="true"></i>{% trx 'बहस जारी' 'Open' %}</span>{% else %}<span class="badge muted">{% trx 'बन्द' 'Closed' %}</span>{% endif %}
+        {% if t.is_pinned %}<span class="badge amber"><i class="ti ti-pin" aria-hidden="true"></i>{% trx 'मुख्य' 'Featured' %}</span>{% endif %}
+      </div>
+      <h2>{{ t.title }}</h2>
+      <p class="muted">{{ t.question }}</p>
+      <p class="db-meta"><span><i class="ti ti-chart-bar" aria-hidden="true"></i> {{ t.n_votes|jnum:LANG }} {% trx 'मत' 'votes' %}</span><span><i class="ti ti-message" aria-hidden="true"></i> {{ t.n_args|jnum:LANG }} {% trx 'विचार' 'views' %}</span></p>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty"><i class="ti ti-messages"></i><p>{% trx 'अहिले कुनै बहस छैन।' 'No debates yet.' %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

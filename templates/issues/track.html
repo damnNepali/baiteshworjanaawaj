@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'रिपोर्ट ट्र्याक गर्नुहोस्' 'Track a report' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'रिपोर्ट ट्र्याक गर्नुहोस्' 'Track a report' %}</h1><p>{% trx 'ट्र्याकिङ कोड र रिपोर्ट गर्दा दिएको फोन नम्बर राख्नुहोस्।' 'Enter your tracking code and the phone number used for the report.' %}</p></div></div>
+<div class="container-narrow" style="padding-bottom:3rem">
+  <form class="card" method="post" novalidate data-once>{% csrf_token %}
+    <div class="field {% if form.code.errors %}has-error{% endif %}"><label for="id_code">{% trx 'ट्र्याकिङ कोड' 'Tracking code' %}</label><input class="input" id="id_code" name="code" type="text" placeholder="BJ-4-0001" autocomplete="off" autocapitalize="characters" value="{{ form.code.value|default:'' }}" required>{{ form.code.errors }}</div>
+    <div class="field {% if form.phone.errors %}has-error{% endif %}"><label for="id_phone">{% trx 'फोन नम्बर' 'Phone number' %}</label><input class="input" id="id_phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX" required>{{ form.phone.errors }}</div>
+    <button class="btn btn-primary btn-block btn-lg" type="submit"><i class="ti ti-search"></i>{% trx 'स्थिति खोज्नुहोस्' 'Find my report' %}</button>
+    <p class="muted" style="margin:1rem 0 0;font-size:.95rem">{% trx 'खाता छ भने' 'If you have an account,' %} <a href="{% url 'accounts:login' %}">{% trx 'लगइन गरेर' 'log in' %}</a> {% trx 'सबै रिपोर्ट हेर्न सक्नुहुन्छ।' 'to see all your reports.' %}</p>
+  </form>
+</div>
+{% endblock %}

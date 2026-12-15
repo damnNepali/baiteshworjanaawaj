@@ -1,0 +1,6 @@
+{% for f in project.flags %}
+  {% if f == 'over_budget' %}<span class="badge danger"><i class="ti ti-alert-triangle" aria-hidden="true"></i>{% trx 'बजेटभन्दा बढी खर्च' 'Over budget' %}</span>
+  {% elif f == 'overdue' %}<span class="badge danger"><i class="ti ti-clock-exclamation" aria-hidden="true"></i>{% trx 'म्याद नाघेको' 'Past deadline' %}</span>
+  {% elif f == 'progress_mismatch' %}<span class="badge warn"><i class="ti ti-question-mark" aria-hidden="true"></i>{% trx 'सकियो भनिएको तर प्रगति अपूर्ण' 'Marked done, progress incomplete' %}</span>
+  {% elif f == 'spend_ahead' %}<span class="badge warn"><i class="ti ti-trending-up" aria-hidden="true"></i>{% trx 'खर्च धेरै, काम थोरै' 'Spending ahead of work' %}</span>{% endif %}
+{% endfor %}

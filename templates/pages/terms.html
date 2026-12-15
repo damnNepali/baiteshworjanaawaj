@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'सेवाका शर्त' 'Terms of use' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'सेवाका शर्त' 'Terms of use' %}</h1></div></div>
+<div class="container" style="padding-bottom:2rem"><div class="prose">
+  <h2>{% trx 'रिपोर्ट गर्दा' 'When you report' %}</h2>
+  <ul><li>{% trx 'सही र तथ्यमा आधारित जानकारी मात्र दिनुहोस्।' 'Provide accurate, fact-based information only.' %}</li><li>{% trx 'सार्वजनिक समस्यामा केन्द्रित रहनुहोस्; व्यक्तिगत आक्षेप, गाली, घृणा वा भ्रामक सामग्री नराख्नुहोस्।' 'Stay focused on public problems; no personal attacks, abuse, hate or misleading content.' %}</li><li>{% trx 'अरूको निजी जानकारी (फोन, ठेगाना, कागजात) नराख्नुहोस्।' 'Do not include other people’s private information (phone, address, documents).' %}</li><li>{% trx 'रिपोर्टमा दलीय प्रचार वा चुनावी सामग्री नराख्नुहोस्; रिपोर्ट समस्या देखाउनका लागि मात्र हो।' 'Do not put party promotion or campaign material in reports; reports are only for describing problems.' %}</li></ul>
+  <h2>{% trx 'समीक्षा र हटाउने अधिकार' 'Moderation' %}</h2>
+  <p>{% trx 'समीक्षकले रिपोर्ट प्रमाणित, थप जानकारी माग, अस्वीकृत, दोहोरो मिलान वा सार्वजनिकबाट लुकाउन सक्छन्। स्पाम वा दुरुपयोग गर्ने खाता रोक्न सकिन्छ।' 'Moderators may verify, request information on, reject, merge or hide reports. Accounts that spam or abuse the platform may be blocked.' %}</p>
+  <h2>{% trx 'उत्तरदायित्वको सीमा' 'No guarantee of a fix' %}</h2>
+  <p>{% trx 'यो प्लेटफर्मले समस्या देखाउन र ट्र्याक गर्न मद्दत गर्छ; समाधानको ग्यारेन्टी गर्दैन र कुनै सरकारी निकायको आधिकारिक प्रतिनिधित्व गर्दैन।' 'This platform helps surface and track problems; it does not guarantee a fix and does not officially represent any government body.' %}</p>
+  <p class="muted" style="font-size:.92rem">{% trx 'नोट: यो नमुना शर्त हो। सञ्चालक निकायले कानूनी समीक्षा गर्नुपर्छ।' 'Note: these are starter terms; the operating organisation should have them legally reviewed.' %}</p>
+</div></div>
+{% endblock %}

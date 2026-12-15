@@ -1,0 +1,20 @@
+<article class="issue-card" style="--cat: {{ issue.category.color }}">
+  <div class="issue-media img-wrap">
+    <a href="{{ issue.get_absolute_url }}" tabindex="-1" aria-hidden="true" style="display:contents">
+      {% with cover=issue.cover %}{% if cover %}<img src="{{ cover.thumb_url }}" alt="" loading="lazy" width="520" height="325">{% else %}<i class="ti {{ issue.category.icon }} ph" aria-hidden="true"></i>{% endif %}{% endwith %}
+    </a>
+    {% include 'partials/status_badge.html' with status=issue.status %}
+    {% if issue.is_demo %}<span class="badge demo-tag">{% trx 'डेमो' 'Demo' %}</span>{% endif %}
+  </div>
+  <div class="issue-body">
+    <span class="chip cat-chip" style="--cat: {{ issue.category.color }};align-self:flex-start"><i class="ti {{ issue.category.icon }}" aria-hidden="true"></i>{% bi issue.category 'name' %}</span>
+    <h3><a href="{{ issue.get_absolute_url }}">{{ issue.title }}</a></h3>
+    <div class="issue-meta">
+      <span><i class="ti ti-map-pin" aria-hidden="true"></i>{% place issue as pl %}{% if pl %}{{ pl }}{% else %}{% trx 'वडा' 'Ward' %} {{ issue.ward|jnum:LANG }}{% endif %}</span>
+      <span><i class="ti ti-calendar" aria-hidden="true"></i>{{ issue.created_at|jdate:LANG }}</span>
+    </div>
+    <div class="issue-foot">
+      <a class="btn btn-sm btn-ghost" href="{{ issue.get_absolute_url }}">{% trx 'समस्या हेर्नुहोस्' 'View issue' %}<i class="ti ti-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</article>

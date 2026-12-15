@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block title %}{{ issue.tracking_code }} · {{ issue.title }}{% endblock %}
+{% block content %}
+{% include 'partials/rep_head.html' with active='issues' %}
+<div class="container" style="padding-bottom:2rem">
+  <div class="row" style="margin-bottom:1rem">{% include 'partials/status_badge.html' with status=issue.status %}<span class="chip cat-chip" style="--cat:{{ issue.category.color }}"><i class="ti {{ issue.category.icon }}"></i>{% bi issue.category 'name' %}</span><a class="btn btn-ghost btn-sm" href="{{ issue.get_absolute_url }}" target="_blank"><i class="ti ti-world"></i>{% trx 'सार्वजनिक पृष्ठ' 'Public page' %}</a></div>
+  <div class="review-grid">
+    <div class="stack">
+      <div class="card"><h1 style="font-size:1.6rem">{{ issue.title }}</h1><p style="white-space:pre-line">{{ issue.description }}</p><p class="muted" style="margin:0"><i class="ti ti-map-pin"></i> {% place issue as pl %}{% if pl %}{{ pl }}, {% endif %}{% trx 'वडा' 'Ward' %} {{ issue.ward|jnum:LANG }}{% if issue.households_affected %} · {{ issue.households_affected }} {% trx 'घरधुरी' 'households' %}{% endif %}</p></div>
+      <div class="card"><h2>{% trx 'सार्वजनिक प्रतिक्रियाहरू' 'Public responses' %}</h2>{% for r in responses %}<article class="response"><strong>{{ r.representative.name }}</strong> <small class="muted">· {{ r.representative.position }}</small><p style="white-space:pre-line;margin:.4rem 0 0">{{ r.response }}</p></article>{% empty %}<p class="muted" style="margin:0">{% trx 'अहिलेसम्म कुनै प्रतिक्रिया छैन।' 'No responses yet.' %}</p>{% endfor %}</div>
+    </div>
+    <div class="stack">
+      <form class="card" method="post" novalidate data-once>{% csrf_token %}<input type="hidden" name="form" value="response">
+        <h2>{% trx 'प्रतिक्रिया दिनुहोस्' 'Post a response' %}</h2>
+        <p class="muted" style="font-size:.95rem">{% trx 'सबै प्रतिनिधिले उही ढाँचामा जवाफ दिन्छन्।' 'Every representative answers in the same format.' %}</p>
+        {% include 'partials/field.html' with field=response_form.response label='प्रतिक्रिया / Response' %}
+        {% include 'partials/field.html' with field=response_form.proposed_action label='प्रस्तावित कार्य / Proposed action' hide_required=True %}
+        {% include 'partials/field.html' with field=response_form.expected_timeline label='अपेक्षित समयसीमा / Expected timeline' hide_required=True %}
+        <button class="btn btn-primary" type="submit"><i class="ti ti-send"></i>{% trx 'प्रकाशित गर्नुहोस्' 'Publish response' %}</button></form>
+      <form class="card" method="post" enctype="multipart/form-data" novalidate data-once>{% csrf_token %}<input type="hidden" name="form" value="update">
+        <h2>{% trx 'प्रगति अपडेट' 'Progress update' %}</h2>{{ update_form.non_field_errors }}
+        {% include 'partials/field.html' with field=update_form.title label='शीर्षक / Title' %}
+        {% include 'partials/field.html' with field=update_form.description label='विवरण / Details' hide_required=True %}
+        {% include 'partials/field.html' with field=update_form.new_status label='स्थिति परिवर्तन / Status change' hide_required=True %}
+        {% include 'partials/field.html' with field=update_form.stage label='फोटोको प्रकार / Photo type' hide_required=True %}
+        <div class="field"><label for="{{ update_form.media.id_for_label }}">{% trx 'फोटो/भिडियो' 'Photo/video' %}</label>{{ update_form.media }}<span class="hint">{% trx 'समाधान भएको जनाउन “पछि” फोटो अनिवार्य।' '“After” media is required to mark an issue resolved.' %}</span>{{ update_form.media.errors }}</div>
+        <button class="btn btn-accent" type="submit"><i class="ti ti-upload"></i>{% trx 'अपडेट थप्नुहोस्' 'Add update' %}</button></form>
+    </div>
+  </div>
+</div>
+{% endblock %}

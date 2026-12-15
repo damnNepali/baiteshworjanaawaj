@@ -1,0 +1,8 @@
+<nav class="dash-tabs" aria-label="{% trx 'ड्यासबोर्ड मेनु' 'Dashboard menu' %}">
+  <a href="{% url 'dashboard:home' %}" {% if active == 'home' %}aria-current="page"{% endif %}><i class="ti ti-layout-dashboard"></i>{% trx 'सारांश' 'Overview' %}</a>
+  <a href="{% url 'dashboard:my_reports' %}" {% if active == 'reports' %}aria-current="page"{% endif %}><i class="ti ti-files"></i>{% trx 'मेरा रिपोर्ट' 'My reports' %}</a>
+  <a href="{% url 'dashboard:notifications' %}" {% if active == 'notifications' %}aria-current="page"{% endif %}><i class="ti ti-bell"></i>{% trx 'सूचना' 'Notifications' %}{% if unread_count %} ({{ unread_count }}){% endif %}</a>
+  <a href="{% url 'accounts:profile' %}" {% if active == 'profile' %}aria-current="page"{% endif %}><i class="ti ti-user"></i>{% trx 'प्रोफाइल' 'Profile' %}</a>
+  {% if is_rep %}<a href="{% url 'representatives:dashboard' %}"><i class="ti ti-building-community"></i>{% trx 'प्रतिनिधि' 'Representative' %}</a>{% endif %}
+  {% if request.user.is_staff %}<a href="{% url 'dashboard:staff_home' %}"><i class="ti ti-shield-check"></i>{% trx 'समीक्षा' 'Moderation' %}</a>{% endif %}
+</nav>

@@ -1,0 +1,57 @@
+<article class="card db-arg" id="arg-{{ arg.pk }}">
+  <header class="db-arg-head">
+    <span class="db-avatar" aria-hidden="true">{% if arg.name %}{{ arg.name|first|upper }}{% else %}<i class="ti ti-user"></i>{% endif %}</span>
+    <span>
+      <b>{% if arg.name %}{{ arg.name }}{% else %}{% trx 'एक नागरिक' 'A citizen' %}{% endif %}</b>
+      {% if arg.role %}<span class="badge info">{{ arg.get_role_display|choice_part:LANG }}</span>{% endif %}
+      <small class="muted">{{ arg.created_at|jdate:LANG }}</small>
+    </span>
+  </header>
+  <p class="db-arg-body">{{ arg.body }}</p>
+
+  <div class="db-actions">
+    <form method="post" action="{% url 'debate:like' arg.pk %}" data-like-form>
+      {% csrf_token %}
+      <button type="submit" class="db-act{% if arg.pk in liked %} is-on{% endif %}" aria-pressed="{% if arg.pk in liked %}true{% else %}false{% endif %}">
+        <i class="ti {% if arg.pk in liked %}ti-heart-filled{% else %}ti-heart{% endif %}" aria-hidden="true"></i><span data-likes>{{ arg.likes|jnum:LANG }}</span> <span class="db-act-txt">{% trx 'मन पर्यो' 'Like' %}</span>
+      </button>
+    </form>
+    <button type="button" class="db-act" data-toggle-comments="c-{{ arg.pk }}" aria-expanded="false" aria-controls="c-{{ arg.pk }}">
+      <i class="ti ti-message" aria-hidden="true"></i>{{ arg.comments.all|length|jnum:LANG }} <span class="db-act-txt">{% trx 'प्रतिक्रिया' 'Comment' %}</span>
+    </button>
+    <button type="button" class="db-act" data-share="{{ share_url }}#arg-{{ arg.pk }}" data-share-text="{{ arg.body|truncatechars:120 }}">
+      <i class="ti ti-share" aria-hidden="true"></i><span class="db-act-txt">{% trx 'सेयर' 'Share' %}</span>
+    </button>
+    <span style="flex:1"></span>
+    {% if arg.voter == voter %}
+    <form method="post" action="{% url 'debate:delete' 'arg' arg.pk %}" data-confirm="{% trx 'यो विचार मेटाउने?' 'Delete this post?' %}">{% csrf_token %}<button class="db-act db-act-quiet" type="submit" title="{% trx 'मेटाउनुहोस्' 'Delete' %}"><i class="ti ti-trash" aria-hidden="true"></i><span class="sr-only">{% trx 'मेटाउनुहोस्' 'Delete' %}</span></button></form>
+    {% else %}
+    <form method="post" action="{% url 'debate:report' 'arg' arg.pk %}" data-confirm="{% trx 'यो पोस्ट गाली, व्यक्तिगत आक्रमण वा झुटो भएकाले रिपोर्ट गर्ने?' 'Report this post as abusive or false?' %}">{% csrf_token %}<button class="db-act db-act-quiet" type="submit" title="{% trx 'रिपोर्ट' 'Report' %}"><i class="ti ti-flag" aria-hidden="true"></i><span class="sr-only">{% trx 'रिपोर्ट' 'Report' %}</span></button></form>
+    {% endif %}
+  </div>
+
+  <div class="db-comments" id="c-{{ arg.pk }}" {% if not arg.comments.all %}hidden{% endif %}>
+    {% for c in arg.comments.all %}
+    <div class="db-comment">
+      <b>{% if c.name %}{{ c.name }}{% else %}{% trx 'एक नागरिक' 'A citizen' %}{% endif %}</b>
+      <span>{{ c.body }}</span>
+      <small class="muted">{{ c.created_at|jdate:LANG }}
+        {% if c.voter == voter %}
+        · <form method="post" action="{% url 'debate:delete' 'comment' c.pk %}" class="db-inline" data-confirm="{% trx 'मेटाउने?' 'Delete?' %}">{% csrf_token %}<button type="submit">{% trx 'मेटाउनुहोस्' 'Delete' %}</button></form>
+        {% else %}
+        · <form method="post" action="{% url 'debate:report' 'comment' c.pk %}" class="db-inline" data-confirm="{% trx 'यो प्रतिक्रिया रिपोर्ट गर्ने?' 'Report this comment?' %}">{% csrf_token %}<button type="submit">{% trx 'रिपोर्ट' 'Report' %}</button></form>
+        {% endif %}
+      </small>
+    </div>
+    {% endfor %}
+    {% if topic.is_open %}
+    <form method="post" action="{% url 'debate:comment' arg.pk %}" class="db-comment-form" data-once>
+      {% csrf_token %}
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="text" name="name" maxlength="80" placeholder="{% trx 'नाम (ऐच्छिक)' 'Name (optional)' %}">
+      <input type="text" name="body" maxlength="1500" required placeholder="{% trx 'प्रतिक्रिया लेख्नुहोस्…' 'Write a comment…' %}">
+      <button class="btn btn-ghost btn-sm" type="submit" aria-label="{% trx 'पठाउनुहोस्' 'Send' %}"><i class="ti ti-send" aria-hidden="true"></i></button>
+    </form>
+    {% endif %}
+  </div>
+</article>

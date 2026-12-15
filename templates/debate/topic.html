@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ topic.title }} · {% trx 'जनबहस' 'Public debate' %}{% endblock %}
+{% block meta_description %}{{ topic.question }}{% endblock %}
+{% block og_title %}{{ topic.title }}{% endblock %}
+{% block og_description %}{{ topic.question }} — {% trx 'आफ्नो मत दिनुहोस्, विचार लेख्नुहोस्।' 'Vote and share your view.' %}{% endblock %}
+{% block og_image %}{% if topic.image %}{{ SITE_URL }}{{ topic.image.url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block content %}
+<div class="page-head db-head"><div class="container">
+  <a class="muted db-back" href="{% url 'debate:list' %}"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% trx 'सबै बहस' 'All debates' %}</a>
+  <h1>{{ topic.title }}</h1>
+  {% if topic.image %}<img class="db-cover" src="{{ topic.image.url }}" alt="">{% endif %}
+  <div class="db-summary">{{ topic.summary|linebreaks }}</div>
+  {% if topic.source_note %}<p class="muted db-source"><i class="ti ti-info-circle" aria-hidden="true"></i> {{ topic.source_note }}</p>{% endif %}
+  <div class="row db-share" data-share-url="{{ share_url }}" data-share-title="{{ topic.title }}">
+    <span class="muted">{% trx 'सेयर गर्नुहोस्:' 'Share:' %}</span>
+    <a class="chip" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode:'' }}"><i class="ti ti-brand-facebook" aria-hidden="true"></i>Facebook</a>
+    <a class="chip" target="_blank" rel="noopener" href="https://wa.me/?text={{ topic.title|urlencode:'' }}%20{{ share_url|urlencode:'' }}"><i class="ti ti-brand-whatsapp" aria-hidden="true"></i>WhatsApp</a>
+    <a class="chip" href="viber://forward?text={{ topic.title|urlencode:'' }}%20{{ share_url|urlencode:'' }}"><i class="ti ti-brand-viber" aria-hidden="true"></i>Viber</a>
+    <button class="chip" type="button" data-copy="{{ share_url }}"><i class="ti ti-link" aria-hidden="true"></i><span>{% trx 'लिंक कपी' 'Copy link' %}</span></button>
+  </div>
+</div></div>
+
+<div class="container" style="padding-bottom:2.5rem">
+
+  {# ------------------------------------------------ poll #}
+  <section class="card db-poll" id="poll" data-poll data-mine="{{ my_vote|default:'' }}">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="margin:0"><i class="ti ti-chart-bar" aria-hidden="true"></i> {{ topic.question }}</h2>
+      <span class="muted"><b data-total>{{ poll.total|jnum:LANG }}</b> {% trx 'जनाले मत दिए' 'votes' %}</span>
+    </div>
+    <p class="muted db-poll-hint" data-hint>
+      {% if my_vote %}{% trx 'तपाईंले मत दिइसक्नुभयो। विचार बदलियो भने अर्को विकल्प थिच्नुहोस्।' 'You have voted. Changed your mind? Tap another option.' %}
+      {% else %}{% trx 'एउटा विकल्प थिच्नुहोस्। पछि मत परिवर्तन गर्न सकिन्छ।' 'Tap one option. You can change it later.' %}{% endif %}
+    </p>
+    <div class="db-options">
+      {% for code, label, n, pct, tone in poll_rows %}
+      <form method="post" action="{% url 'debate:vote' topic.slug %}" data-vote-form>
+        {% csrf_token %}<input type="hidden" name="choice" value="{{ code }}">
+        <button type="submit" class="db-option db-{{ tone }}{% if my_vote == code %} is-mine{% endif %}" data-choice="{{ code }}" {% if not topic.is_open %}disabled{% endif %} aria-pressed="{% if my_vote == code %}true{% else %}false{% endif %}">
+          <span class="db-bar" style="width:{{ pct }}%"></span>
+          <span class="db-opt-label"><i class="ti {% if my_vote == code %}ti-circle-check-filled{% else %}ti-circle{% endif %}" aria-hidden="true"></i>{{ label }}</span>
+          <span class="db-opt-num"><b data-pct>{{ pct|jnum:LANG }}%</b> <small data-count>{{ n|jnum:LANG }}</small></span>
+        </button>
+      </form>
+      {% endfor %}
+    </div>
+    {% if not topic.is_open %}<p class="muted" style="margin:.6rem 0 0">{% trx 'यो बहस बन्द भइसकेको छ।' 'This debate is closed.' %}</p>{% endif %}
+  </section>
+
+  {# ------------------------------------------------ key points #}
+  {% if topic.points_for_lines or topic.points_against_lines %}
+  <section class="db-points">
+    <h2><i class="ti ti-scale" aria-hidden="true"></i> {% trx 'दुवै पक्षका मुख्य तर्क' 'Main points on both sides' %}</h2>
+    <div class="db-cols">
+      <div class="card db-col-for"><h3>{{ topic.for_label }}</h3><ul>{% for p in topic.points_for_lines %}<li>{{ p }}</li>{% endfor %}</ul></div>
+      <div class="card db-col-against"><h3>{{ topic.against_label }}</h3><ul>{% for p in topic.points_against_lines %}<li>{{ p }}</li>{% endfor %}</ul></div>
+    </div>
+  </section>
+  {% endif %}
+
+  {# ------------------------------------------------ the two sides #}
+  <section id="views" class="db-arena">
+    <div class="row" style="justify-content:space-between;margin-bottom:1rem">
+      <h2 style="margin:0"><i class="ti ti-messages" aria-hidden="true"></i> {% trx 'जनताका विचार' 'What people say' %}</h2>
+      <div class="row" style="gap:.4rem">
+        <a class="chip{% if sort == 'top' %} on{% endif %}" href="?sort=top#views"><i class="ti ti-flame" aria-hidden="true"></i>{% trx 'धेरै मन पराइएको' 'Most liked' %}</a>
+        <a class="chip{% if sort == 'new' %} on{% endif %}" href="?sort=new#views"><i class="ti ti-clock" aria-hidden="true"></i>{% trx 'नयाँ' 'Newest' %}</a>
+      </div>
+    </div>
+
+    <div class="db-tabs" role="tablist">
+      <button type="button" role="tab" class="db-tab db-for" data-tab="FOR" aria-selected="{% if error_side == 'AGAINST' %}false{% else %}true{% endif %}">{{ topic.for_label }} <small>{{ args_for|length|jnum:LANG }}</small></button>
+      <button type="button" role="tab" class="db-tab db-against" data-tab="AGAINST" aria-selected="{% if error_side == 'AGAINST' %}true{% else %}false{% endif %}">{{ topic.against_label }} <small>{{ args_against|length|jnum:LANG }}</small></button>
+    </div>
+
+    <div class="db-cols db-sides" data-active="{% if error_side == 'AGAINST' %}AGAINST{% else %}FOR{% endif %}">
+      {% for side, label, tone, items in sides %}
+      <div class="db-side db-side-{{ tone }}" data-side="{{ side }}">
+        <header class="db-side-head"><i class="ti {% if tone == 'for' %}ti-thumb-up{% else %}ti-thumb-down{% endif %}" aria-hidden="true"></i> {{ label }} <small>{{ items|length|jnum:LANG }} {% trx 'विचार' 'views' %}</small></header>
+
+        {% if topic.is_open %}
+        <form method="post" class="card db-write" action="{{ topic.get_absolute_url }}#views" novalidate data-once>
+          {% csrf_token %}
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="hidden" name="side" value="{{ side }}">
+          <label class="db-write-label" for="body-{{ side }}">{% trx 'यस पक्षमा आफ्नो कुरा लेख्नुहोस्' 'Write your view on this side' %}</label>
+          <textarea id="body-{{ side }}" name="body" rows="3" maxlength="4000" required placeholder="{% trx 'तपाईंको विचार…' 'Your view…' %}">{% if error_side == side %}{{ form.data.body }}{% endif %}</textarea>
+          {% if error_side == side and form.body.errors %}<ul class="errorlist" role="alert">{% for e in form.body.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          <div class="db-write-more">
+            <input type="text" name="name" maxlength="80" placeholder="{% trx 'नाम (ऐच्छिक)' 'Name (optional)' %}" value="{% if error_side == side %}{{ form.data.name }}{% endif %}">
+            <select name="role" aria-label="{% trx 'म को हुँ' 'I am a' %}">
+              {% for value, text in form.fields.role.choices %}<option value="{{ value }}">{{ text|choice_part:LANG|default:text }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-primary btn-sm" type="submit"><i class="ti ti-send" aria-hidden="true"></i>{% trx 'पोस्ट' 'Post' %}</button>
+          </div>
+          <p class="muted db-write-note">{% trx 'लगइन चाहिँदैन। नाम नलेखे “एक नागरिक” देखिन्छ। व्यक्तिगत आक्रमण, गाली वा झुटो आरोप नलेख्नुहोस्।' 'No login needed. Without a name you appear as “A citizen”. No personal attacks, abuse or false accusations.' %}</p>
+        </form>
+        {% endif %}
+
+        {% for arg in items %}{% include 'debate/_argument.html' %}{% empty %}
+        <div class="db-empty muted"><i class="ti ti-message-plus" aria-hidden="true"></i> {% trx 'अहिलेसम्म कसैले लेखेको छैन। पहिलो विचार तपाईंको होस्!' 'Nobody has written yet. Be the first!' %}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <p class="muted db-rules"><i class="ti ti-shield-check" aria-hidden="true"></i> {% trx 'यो खुला मञ्च हो: सबैका विचार तुरुन्त देखिन्छन्। धेरै जनाले रिपोर्ट गरेको सामग्री आफैँ लुकिन्छ र मोडरेटरले जाँच्छन्। मत ब्राउजर अनुसार गनिन्छ, त्यसैले यो वैज्ञानिक सर्वेक्षण होइन।' 'This is an open forum: views appear at once. Anything reported by several people is hidden until a moderator checks it. Votes are counted per browser, so this is not a scientific survey.' %}</p>
+</div>
+{% endblock %}
+{% block extra_js %}<script src="{% static 'js/debate.js' %}?v=1" defer></script>{% endblock %}

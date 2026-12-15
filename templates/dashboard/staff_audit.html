@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'अडिट लग' 'Audit log' %}{% endblock %}
+{% block content %}
+{% include 'partials/staff_head.html' with active='audit' %}
+<div class="container" style="padding-bottom:2rem">
+  <div class="table-wrap"><table class="table"><thead><tr><th>{% trx 'समय' 'Time' %}</th><th>{% trx 'प्रयोगकर्ता' 'User' %}</th><th>{% trx 'कारबाही' 'Action' %}</th><th>{% trx 'रिपोर्ट' 'Issue' %}</th><th>{% trx 'विवरण' 'Detail' %}</th></tr></thead>
+    <tbody>{% for a in page %}<tr><td style="white-space:nowrap">{{ a.created_at|date:'Y-m-d H:i' }}</td><td>{{ a.actor.username|default:'system' }}</td><td><code>{{ a.action }}</code></td><td>{% if a.issue %}<a href="{% url 'dashboard:staff_review' a.issue.pk %}">{{ a.issue.tracking_code }}</a>{% else %}—{% endif %}</td><td>{{ a.detail|truncatechars:80 }}</td></tr>{% endfor %}</tbody></table></div>
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

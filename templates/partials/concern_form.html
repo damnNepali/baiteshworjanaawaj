@@ -1,0 +1,17 @@
+<div class="card concern-card" id="raise" style="scroll-margin-top:90px">
+  <h2><i class="ti ti-speakerphone" aria-hidden="true"></i> {% trx 'आवाज उठाउनुहोस्' 'Raise your voice' %}</h2>
+  <p class="muted">{% if project %}{% trx 'यो योजनाको बजेट, गुणस्तर वा समयमा केही गडबड देख्नुभयो? सिधै लेख्नुहोस्।' 'Seen a problem with this project’s money, quality or timing? Write to us directly.' %}{% else %}{% trx 'बजेट तलमाथि, गलत खर्च वा कुनै प्रश्न भए सिधै लेख्नुहोस्।' 'Seen money misused, a wrong figure, or have a question? Write to us directly.' %}{% endif %}
+    {% trx 'नाम र फोन ऐच्छिक हुन्, कहिल्यै सार्वजनिक हुँदैनन्। जवाफ सार्वजनिक गरिन्छ।' 'Name and phone are optional and never shown. Answers are published.' %}</p>
+  <form method="post" enctype="multipart/form-data" action="#raise" novalidate data-once>
+    {% csrf_token %}
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    {% include 'partials/field.html' with field=form.kind label='विषय / Topic' %}
+    {% include 'partials/field.html' with field=form.message label='के देख्नुभयो? / What did you see?' %}
+    {% include 'partials/field.html' with field=form.evidence label='प्रमाण फोटो (ऐच्छिक) / Photo evidence (optional)' %}
+    <div class="grid grid-2">
+      {% include 'partials/field.html' with field=form.name label='नाम (ऐच्छिक) / Name (optional)' %}
+      {% include 'partials/field.html' with field=form.phone label='फोन (ऐच्छिक) / Phone (optional)' %}
+    </div>
+    <button class="btn btn-accent btn-lg" type="submit"><i class="ti ti-send" aria-hidden="true"></i>{% trx 'पठाउनुहोस्' 'Send' %}</button>
+  </form>
+</div>

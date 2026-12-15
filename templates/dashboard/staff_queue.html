@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'समीक्षा लाइन' 'Review queue' %}{% endblock %}
+{% block content %}
+{% include 'partials/staff_head.html' with active='queue' %}
+<div class="container" style="padding-bottom:2rem">
+  <form method="get" class="row" style="margin-bottom:1rem">
+    <div class="search-wrap" style="flex:1;min-width:220px"><i class="ti ti-search"></i><label class="sr-only" for="q">Search</label><input class="input" id="q" name="q" value="{{ q }}" placeholder="{% trx 'कोड, शीर्षक वा नाम' 'Code, title or name' %}"></div>
+    <label class="sr-only" for="status">{% trx 'स्थिति' 'Status' %}</label>
+    <select class="input" id="status" name="status" style="max-width:240px"><option value="pending" {% if status == 'pending' %}selected{% endif %}>{% trx 'समीक्षा बाँकी' 'Awaiting review' %}</option><option value="all" {% if status == 'all' %}selected{% endif %}>{% trx 'सबै' 'All' %}</option>{% for s in statuses %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s|status_label:LANG }}</option>{% endfor %}</select>
+    <button class="btn btn-primary" type="submit">{% trx 'फिल्टर' 'Filter' %}</button>
+  </form>
+  {% include 'partials/staff_table.html' with items=page.object_list %}
+  {% include 'partials/pagination.html' %}
+</div>
+{% endblock %}

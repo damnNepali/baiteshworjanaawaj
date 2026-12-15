@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'मेरा रिपोर्ट' 'My reports' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'मेरा रिपोर्ट' 'My reports' %}</h1></div></div>
+<div class="container" style="padding-bottom:2rem">
+  {% include 'partials/dash_tabs.html' with active='reports' %}
+  <form method="get" class="row" style="margin-bottom:1rem"><label class="sr-only" for="st">{% trx 'स्थिति' 'Status' %}</label>
+    <select class="input" id="st" name="status" style="max-width:260px" onchange="this.form.submit()"><option value="">{% trx 'सबै स्थिति' 'All statuses' %}</option>{% for s in statuses %}<option value="{{ s }}" {% if s == current %}selected{% endif %}>{{ s|status_label:LANG }}</option>{% endfor %}</select>
+    <noscript><button class="btn btn-primary btn-sm">OK</button></noscript>
+    <a class="btn btn-accent btn-sm" href="{% url 'issues:report' %}"><i class="ti ti-plus"></i>{% trx 'नयाँ रिपोर्ट' 'New report' %}</a></form>
+  {% if page.object_list %}
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th>{% trx 'कोड' 'Code' %}</th><th>{% trx 'समस्या' 'Issue' %}</th><th>{% trx 'स्थिति' 'Status' %}</th><th>{% trx 'मिति' 'Date' %}</th><th></th></tr></thead>
+    <tbody>{% for issue in page %}
+      <tr><td>{{ issue.tracking_code }}</td><td><div class="t-title">{{ issue.title }}</div><div class="t-sub">{% bi issue.category 'name' %}{% place issue as pl %}{% if pl %} · {{ pl }}{% endif %}</div></td>
+      <td>{% include 'partials/status_badge.html' with status=issue.status %}</td><td>{{ issue.created_at|jdate:LANG }}</td>
+      <td><a class="btn btn-sm btn-ghost" href="{% url 'dashboard:my_report' issue.pk %}">{% trx 'खोल्नुहोस्' 'Open' %}</a></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% include 'partials/pagination.html' %}
+  {% else %}<div class="card empty"><i class="ti ti-files"></i><p>{% trx 'कुनै रिपोर्ट भेटिएन।' 'No reports found.' %}</p></div>{% endif %}
+</div>
+{% endblock %}

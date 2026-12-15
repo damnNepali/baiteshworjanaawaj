@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'मेरा प्रतिक्रिया' 'My responses' %}{% endblock %}
+{% block content %}
+{% include 'partials/rep_head.html' with active='responses' %}
+<div class="container" style="padding-bottom:2rem">
+  {% for r in items %}<div class="card" style="margin-bottom:1rem"><div class="row" style="justify-content:space-between"><a href="{% url 'representatives:issue_work' r.issue.pk %}"><strong>{{ r.issue.tracking_code }} · {{ r.issue.title }}</strong></a><small class="muted">{{ r.created_at|jdate:LANG }}</small></div><p style="white-space:pre-line;margin:.6rem 0">{{ r.response }}</p><a class="btn btn-sm btn-ghost" href="{% url 'representatives:edit_response' r.pk %}"><i class="ti ti-edit"></i>{% trx 'सम्पादन' 'Edit' %}</a></div>
+  {% empty %}<div class="card empty"><i class="ti ti-messages"></i><p>{% trx 'तपाईंले अहिलेसम्म प्रतिक्रिया दिनुभएको छैन।' 'You have not responded to any issue yet.' %}</p></div>{% endfor %}
+</div>
+{% endblock %}

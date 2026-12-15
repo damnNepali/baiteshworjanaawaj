@@ -1,0 +1,30 @@
+{% load static l10n %}
+<div class="ward-show">
+  <div class="photo-stack reveal">
+    <figure class="p1"><img src="{% static 'images/village/mainapokhari-bazar.jpg' %}" width="1600" height="900" loading="lazy" alt="{% trx 'मैनापोखरी बजार, आकाशबाट' 'Mainapokhari Bazar from the air' %}"></figure>
+    <figure class="p2"><img src="{% static 'images/village/village-road.jpg' %}" width="1600" height="900" loading="lazy" alt="{% trx 'सानी पोखरे, आकाशबाट' 'Sani Pokhare from the air' %}"></figure>
+  </div>
+  <div class="map-embed reveal" style="--rd:120ms">
+    <iframe src="{{ MAP_EMBED_URL }}" title="{% trx 'बैतेश्वरको गुगल नक्सा' 'Google map of Baiteshwor' %}" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="map-embed-bar">
+      <span><i class="ti ti-map-pin" aria-hidden="true"></i> {% trx 'बैतेश्वर · दोलखा' 'Baiteshwor · Dolakha' %}</span>
+      <a href="https://www.google.com/maps/search/?api=1&query={{ WARD.lat|unlocalize }},{{ WARD.lng|unlocalize }}" target="_blank" rel="noopener">{% trx 'गुगल म्यापमा खोल्नुहोस्' 'Open in Google Maps' %} <i class="ti ti-external-link" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</div>
+{% if toles %}
+<div class="toles reveal">
+  <div class="toles-head">
+    <h3><i class="ti ti-map-pins" aria-hidden="true"></i> {% trx 'हाम्रा टोलहरू' 'Our toles' %} <small>{{ toles|length|jnum:LANG }}</small></h3>
+    <p class="muted">{% trx 'टोल छुनुहोस्, नक्सामा हेर्नुहोस्।' 'Tap a tole to see it on the map.' %}</p>
+  </div>
+  <ul class="tole-list">
+    {% for t in toles %}
+    <li><a class="tole-chip" target="_blank" rel="noopener"
+           href="https://www.google.com/maps/search/?api=1&query={% if t.latitude and t.longitude %}{{ t.latitude|unlocalize }},{{ t.longitude|unlocalize }}{% else %}{{ t.name_en|default:t.name_ne|urlencode }}%2C%20Baiteshwor%2C%20Dolakha{% endif %}">
+      <i class="ti ti-map-pin" aria-hidden="true"></i><span>{% bi t 'name' %}</span>{% if t.n %}<b title="{% trx 'प्रमाणित समस्या' 'Verified issues' %}">{{ t.n|jnum:LANG }}</b>{% endif %}
+    </a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}

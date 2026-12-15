@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% trx 'समस्या रिपोर्ट गर्नुहोस्' 'Report a problem' %}{% endblock %}
+{% block meta_description %}{% trx 'चार सरल चरणमा समस्या रिपोर्ट गर्नुहोस्: वर्ग, विवरण, फोटो र सम्पर्क।' 'Report a problem in four simple steps: category, details, photos and contact.' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <h1>{% trx 'समस्या रिपोर्ट गर्नुहोस्' 'Report a problem' %}</h1>
+  <p>{% trx 'खाता बिना पनि हुन्छ। तपाईंको फोन नम्बर सार्वजनिक हुँदैन।' 'No account needed. Your phone number is never made public.' %}</p>
+</div></div>
+
+<div class="container" style="padding-bottom:3rem">
+<div class="wizard">
+  <div class="wizard-progress" aria-label="{% trx 'प्रगति' 'Progress' %}">
+    <div class="wizard-bar" role="progressbar" aria-valuemin="1" aria-valuemax="4"><span></span></div>
+    <div class="wizard-dots">
+      <span><i class="ti ti-category-2"></i><b class="label-txt">{% trx 'वर्ग' 'What' %}</b></span>
+      <span><i class="ti ti-file-description"></i><b class="label-txt">{% trx 'विवरण र ठाउँ' 'Details & place' %}</b></span>
+      <span><i class="ti ti-camera"></i><b class="label-txt">{% trx 'फोटो' 'Photos' %}</b></span>
+      <span><i class="ti ti-user-check"></i><b class="label-txt">{% trx 'तपाईं' 'You' %}</b></span>
+    </div>
+  </div>
+
+  <form id="report-form" method="post" enctype="multipart/form-data" novalidate action="{% url 'issues:report' %}"
+        data-max-image="{{ max_image }}" data-max-video="{{ max_video }}" data-max-files="{{ max_files }}"
+        data-dup-url="{% url 'issues:api_duplicates' %}">
+    {% csrf_token %}
+    <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <!-- Step 1 -->
+    <section class="wizard-step card" data-step="1" aria-labelledby="s1">
+      <h2 id="s1">{% trx 'कस्तो समस्या हो?' 'What kind of problem is it?' %}</h2>
+      <p class="muted">{% trx 'नजिकको वर्ग छान्नुहोस्।' 'Choose the closest category.' %}</p>
+      <div class="field">
+        <div class="cat-pick" role="radiogroup" aria-label="{% trx 'वर्ग' 'Category' %}">
+          {% for c in categories %}
+          <label style="--cat:{{ c.color }}"><input type="radio" name="category" value="{{ c.pk }}" {% if form.category.value|stringformat:'s' == c.pk|stringformat:'s' %}checked{% endif %}><span class="opt"><i class="ti {{ c.icon }}" aria-hidden="true"></i><span class="opt-name">{% bi c 'name' %}</span></span></label>
+          {% endfor %}
+        </div>
+        <ul class="errorlist" data-error-for="category" role="alert">{% for e in form.category.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      <div class="field">
+        <label for="id_title">{% trx 'समस्याको शीर्षक' 'Problem title' %} <span aria-hidden="true" style="color:var(--danger-fg)">*</span></label>
+        <input class="input" id="id_title" name="title" type="text" maxlength="160" value="{{ form.title.value|default:'' }}" placeholder="{% trx 'जस्तै: विद्यालय जाने बाटो भत्किएको' 'e.g. Road to the school is damaged' %}" autocomplete="off">
+        <ul class="errorlist" data-error-for="title" role="alert">{% for e in form.title.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="wizard-step card" data-step="2" aria-labelledby="s2">
+      <h2 id="s2">{% trx 'विवरण र ठाउँ' 'Details and place' %}</h2>
+      <p class="muted">{% trx 'के भएको छ, कहिलेदेखि छ र कसलाई असर परेको छ? तथ्य मात्र लेख्नुहोस्, कसैलाई दोष नदिनुहोस्।' 'What is happening, since when, and who is affected? Stick to facts, do not blame individuals.' %}</p>
+      <div class="field">
+        <label for="id_description">{% trx 'विवरण' 'Description' %} <span aria-hidden="true" style="color:var(--danger-fg)">*</span></label>
+        <textarea class="input" id="id_description" name="description" rows="5" placeholder="{% trx 'जस्तै: पहिरोपछि बाटो थुनिएको छ, विद्यार्थीहरू घुमेर जानुपर्छ…' 'e.g. After the landslide the path is blocked and students must take a long detour…' %}">{{ form.description.value|default:'' }}</textarea>
+        <ul class="errorlist" data-error-for="description" role="alert">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+
+      <div class="loc-fixed">
+        <span class="chip"><i class="ti ti-map-pin"></i>{{ WARD.municipality }}</span><span class="chip">{% trx 'वडा नं.' 'Ward' %} {{ WARD.ward|jnum:LANG }}</span>
+      </div>
+      <div class="grid grid-2">
+        <div class="field">
+          <label for="id_tole">{% trx 'टोल (सूचीबाट)' 'Tole (from the list)' %}</label>
+          <select class="input" id="id_tole" name="tole"><option value="">{% trx '— सूचीबाट छान्नुहोस् (ऐच्छिक) —' '— Choose from the list (optional) —' %}</option>{% for t in toles %}<option value="{{ t.pk }}" {% if form.tole.value|stringformat:'s' == t.pk|stringformat:'s' %}selected{% endif %}>{% bi t 'name' %}</option>{% endfor %}</select>
+        </div>
+        <div class="field">
+          <label for="id_tole_text">{% trx 'सूचीमा छैन भने आफैँ लेख्नुहोस्' 'Not in the list? Type it yourself' %}</label>
+          <input class="input" id="id_tole_text" name="tole_text" type="text" maxlength="120" value="{{ form.tole_text.value|default:'' }}" placeholder="{% trx 'आफ्नो टोल वा ठाउँको नाम' 'Your tole or place name' %}">
+        </div>
+      </div>
+      <div class="field">
+        <label for="id_address">{% trx 'ठेगाना वा चिनारी (ऐच्छिक)' 'Address or landmark (optional)' %}</label>
+        <input class="input" id="id_address" name="address" type="text" maxlength="200" value="{{ form.address.value|default:'' }}" placeholder="{% trx 'जस्तै: विद्यालयको ढोकानेर, मन्दिरको मुनि' 'e.g. near the school gate, below the temple' %}">
+        <span class="hint">{% trx 'ठाउँ थाहा छैन भने खाली छोड्न सक्नुहुन्छ। ठाउँको नाम लेख्यो भने समाधान छिटो हुन्छ।' 'You may leave the place empty if you are not sure. A place name helps get it fixed faster.' %}</span>
+      </div>
+      <div class="field">
+        <label for="id_households">{% trx 'प्रभावित घरधुरी (करिब)' 'Households affected (approx.)' %}</label>
+        <input class="input" id="id_households" name="households_affected" type="number" min="0" inputmode="numeric" value="{{ form.households_affected.value|default:'' }}" style="max-width:220px">
+        <span class="hint">{% trx 'थाहा छैन भने खाली छोड्नुहोस्।' 'Leave empty if you are not sure.' %}</span>
+        <ul class="errorlist" data-error-for="households_affected" role="alert">{% for e in form.households_affected.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+      <div class="dup-panel" id="dup-panel" role="alert">
+        <h3><i class="ti ti-alert-triangle" aria-hidden="true"></i> {% trx 'मिल्दोजुल्दो समस्या पहिले नै दर्ता छ' 'A similar issue may already exist' %}</h3>
+        <p>{% trx 'यस्तै समस्या पहिले रिपोर्ट भएको देखिन्छ। एउटै समस्या दोहोरिएमा समाधान ढिलो हुन्छ।' 'A similar report exists. Duplicate reports slow down the fix.' %}</p>
+        <div class="dup-list"></div>
+        <button type="button" class="btn btn-primary" id="dup-continue">{% trx 'यो फरक समस्या हो, अगाडि बढौँ' 'This is different, continue' %}</button>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="wizard-step card" data-step="3" aria-labelledby="s3">
+      <h2 id="s3">{% trx 'फोटो वा भिडियो' 'Photos or video' %}</h2>
+      <p class="muted">{% trx 'स्पष्ट फोटोले प्रमाणीकरण छिटो बनाउँछ। फोटोको स्थान-डाटा (GPS) हटाइन्छ। फोटो नभए पनि रिपोर्ट गर्न सकिन्छ।' 'A clear photo speeds up verification. GPS data inside photos is removed. You can also report without a photo.' %}</p>
+      <div class="dropzone" id="dropzone">
+        <i class="ti ti-cloud-upload big" aria-hidden="true"></i>
+        <p style="margin:.4rem 0 0"><strong>{% trx 'फोटो यहाँ तान्नुहोस्' 'Drop photos here' %}</strong><br><small class="muted">JPG, PNG, WEBP ≤ {{ max_image }} MB · MP4, MOV, WEBM ≤ {{ max_video }} MB ({% trx '६० सेकेन्डसम्म' 'up to 60 s' %})</small></p>
+        <input class="file-native" id="gallery-input" name="media" type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm">
+        <input id="camera-input" type="file" accept="image/*" capture="environment" hidden>
+        <div class="media-actions js-only" hidden>
+          <button type="button" class="btn btn-primary" data-pick="camera-input"><i class="ti ti-camera"></i>{% trx 'क्यामेराबाट खिच्नुहोस्' 'Take a photo' %}</button>
+          <button type="button" class="btn btn-ghost" data-pick="gallery-input"><i class="ti ti-photo-plus"></i>{% trx 'ग्यालरीबाट छान्नुहोस्' 'Choose from gallery' %}</button>
+        </div>
+      </div>
+      <p id="media-msg" class="errorlist" role="alert" hidden></p>
+      <ul class="errorlist" data-error-for="media" role="alert">{% for e in file_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      <div class="previews" id="previews" aria-live="polite"></div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="wizard-step card" data-step="4" aria-labelledby="s4">
+      <h2 id="s4">{% trx 'तपाईंको सम्पर्क' 'Your contact details' %}</h2>
+      <p class="muted">{% trx 'समीक्षकले सोधपुछ गर्न मात्र चाहिने। फोन र इमेल कहिल्यै सार्वजनिक हुँदैन।' 'Only used by reviewers to follow up. Phone and email are never public.' %}</p>
+      <div class="grid grid-2">
+        <div class="field"><label for="id_name">{% trx 'नाम' 'Name' %} <span aria-hidden="true" style="color:var(--danger-fg)">*</span></label><input class="input" id="id_name" name="reporter_name" type="text" maxlength="120" autocomplete="name" value="{{ form.reporter_name.value|default:'' }}"><ul class="errorlist" data-error-for="reporter_name" role="alert">{% for e in form.reporter_name.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+        <div class="field"><label for="id_phone">{% trx 'फोन नम्बर' 'Phone number' %} <span aria-hidden="true" style="color:var(--danger-fg)">*</span></label><input class="input" id="id_phone" name="reporter_phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="{{ form.reporter_phone.value|default:'' }}" placeholder="98XXXXXXXX"><ul class="errorlist" data-error-for="reporter_phone" role="alert">{% for e in form.reporter_phone.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+      </div>
+      <div class="field"><label for="id_email">{% trx 'इमेल (ऐच्छिक)' 'Email (optional)' %}</label><input class="input" id="id_email" name="reporter_email" type="email" autocomplete="email" value="{{ form.reporter_email.value|default:'' }}"><span class="hint">{% trx 'स्थितिको सूचना इमेलमा पाउन।' 'To receive status updates by email.' %}</span><ul class="errorlist" data-error-for="reporter_email" role="alert">{% for e in form.reporter_email.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+      <div class="check-row" style="margin-bottom:1rem"><input class="check" type="checkbox" id="id_anon" name="is_anonymous" {% if form.is_anonymous.value %}checked{% endif %}><label for="id_anon"><strong>{% trx 'मेरो नाम सार्वजनिक नदेखाउनुहोस्' 'Do not show my name publicly' %}</strong><br><small class="muted">{% trx 'रिपोर्ट “गोप्य रिपोर्टर” को नामले देखिन्छ। समीक्षकले भने तपाईंको विवरण देख्छन्।' 'The report appears as “Anonymous reporter”. Reviewers can still see your details.' %}</small></label></div>
+      <h3 style="margin-top:1.4rem">{% trx 'रिपोर्टको सारांश' 'Summary' %}</h3>
+      <dl class="summary-list" id="summary"></dl>
+      <div class="check-row"><input class="check" type="checkbox" id="id_consent" name="consent" {% if form.consent.value %}checked{% endif %}><label for="id_consent">{% trxh 'मैले दिएको जानकारी सही छ र यो <a href="/privacy/">गोपनीयता नीति</a> तथा <a href="/terms/">सेवाका शर्त</a> मान्न सहमत छु।' 'The information is accurate and I agree to the <a href="/privacy/">privacy policy</a> and <a href="/terms/">terms</a>.' %}</label></div>
+      <ul class="errorlist" data-error-for="consent" role="alert">{% for e in form.consent.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      <ul class="errorlist" data-error-for="__all__" role="alert">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      <div class="upload-progress" id="upload-progress" aria-live="polite"><div class="row" style="justify-content:space-between"><span>{% trx 'अपलोड हुँदै…' 'Uploading…' %}</span><strong class="pct">0%</strong></div><div class="progress"><span></span></div></div>
+    </section>
+
+    <div class="wizard-nav">
+      <button type="button" class="btn btn-ghost" id="btn-back"><i class="ti ti-arrow-left"></i>{% trx 'पछि' 'Back' %}</button>
+      <button type="button" class="btn btn-primary" id="btn-next"><span class="lbl">{% trx 'अर्को' 'Next' %}</span><i class="ti ti-arrow-right"></i></button>
+      <button type="submit" class="btn btn-accent btn-lg" id="btn-submit" hidden><i class="ti ti-send"></i><span class="lbl">{% trx 'रिपोर्ट पठाउनुहोस्' 'Submit report' %}</span></button>
+    </div>
+  </form>
+</div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/report.js' %}?v=4"></script>
+{% endblock %}

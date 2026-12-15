@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'लगइन' 'Log in' %}{% endblock %}
+{% block content %}
+<div class="container-narrow" style="padding:3rem 0;width:min(460px,100% - 2rem)"><form class="card" method="post" novalidate data-once>{% csrf_token %}
+  <h1 style="font-size:1.8rem">{% trx 'लगइन' 'Log in' %}</h1><p class="muted">{% trx 'रिपोर्ट, सूचना र प्रगति एकै ठाउँमा।' 'Reports, notifications and progress in one place.' %}</p>
+  {{ form.non_field_errors }}
+  {% include 'partials/field.html' with field=form.username label='प्रयोगकर्ता नाम / Username' %}
+  {% include 'partials/field.html' with field=form.password label='पासवर्ड / Password' %}
+  {% if request.GET.next %}<input type="hidden" name="next" value="{{ request.GET.next }}">{% endif %}
+  <button class="btn btn-primary btn-block btn-lg" type="submit">{% trx 'लगइन गर्नुहोस्' 'Log in' %}</button>
+  <p class="muted" style="margin:1rem 0 0">{% trx 'खाता छैन?' 'No account yet?' %} <a href="{% url 'accounts:register' %}">{% trx 'खाता बनाउनुहोस्' 'Create one' %}</a></p></form></div>
+{% endblock %}

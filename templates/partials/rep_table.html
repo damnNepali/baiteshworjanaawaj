@@ -1,0 +1,4 @@
+{% if items %}
+<div class="table-wrap"><table class="table"><thead><tr><th>{% trx 'कोड' 'Code' %}</th><th>{% trx 'समस्या' 'Issue' %}</th><th>{% trx 'स्थिति' 'Status' %}</th><th>{% trx 'मिति' 'Date' %}</th><th></th></tr></thead>
+<tbody>{% for issue in items %}<tr><td>{{ issue.tracking_code }}</td><td><div class="t-title">{{ issue.title }}</div><div class="t-sub">{% bi issue.category 'name' %}{% place issue as pl %}{% if pl %} · {{ pl }}{% endif %}</div></td><td>{% include 'partials/status_badge.html' with status=issue.status %}</td><td>{{ issue.created_at|jdate:LANG }}</td><td><a class="btn btn-sm btn-primary" href="{% url 'representatives:issue_work' issue.pk %}">{% trx 'खोल्नुहोस्' 'Open' %}</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card empty"><i class="ti ti-inbox"></i><p>{% trx 'देखाउन कुनै समस्या छैन।' 'No issues to show.' %}</p></div>{% endif %}

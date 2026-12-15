@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}{% bi job 'title' %} · {% trx 'रोजगारी' 'Jobs' %}{% endblock %}
+{% block meta_description %}{{ job.organization }} — {{ job.description|truncatechars:150 }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <nav class="breadcrumb"><a href="{% url 'civic:jobs' %}"><i class="ti ti-arrow-left" aria-hidden="true"></i>{% trx 'सबै काम' 'All jobs' %}</a></nav>
+  <span class="badge info">{{ job.get_kind_display|choice_part:LANG }}</span>{% if job.is_demo %} <span class="badge demo-tag">Demo</span>{% endif %}
+  <h1 style="margin-top:.6rem">{% bi job 'title' %}</h1>
+  <p>{{ job.organization }}{% if job.place %} · {{ job.place }}{% endif %}</p>
+</div></div>
+<div class="container detail-grid" style="padding-bottom:2rem">
+  <div class="stack">
+    <div class="card">
+      <div class="facts">
+        <div class="fact"><i class="ti ti-users" aria-hidden="true"></i><div><small>{% trx 'पद संख्या' 'Positions' %}</small><strong>{{ job.positions|jnum:LANG }}</strong></div></div>
+        {% if job.salary %}<div class="fact"><i class="ti ti-cash" aria-hidden="true"></i><div><small>{% trx 'तलब' 'Pay' %}</small><strong>{{ job.salary }}</strong></div></div>{% endif %}
+        {% if job.deadline %}<div class="fact"><i class="ti ti-calendar-due" aria-hidden="true"></i><div><small>{% trx 'आवेदनको अन्तिम मिति' 'Apply by' %}</small><strong>{{ job.deadline|jdate:LANG }}</strong></div></div>{% endif %}
+        {% if job.contact_info %}<div class="fact"><i class="ti ti-building" aria-hidden="true"></i><div><small>{% trx 'सम्पर्क' 'Contact' %}</small><strong>{{ job.contact_info }}</strong></div></div>{% endif %}
+      </div>
+      <h2>{% trx 'कामको विवरण' 'About the job' %}</h2>
+      <p style="white-space:pre-line">{{ job.description }}</p>
+      {% if job.requirement_lines %}
+      <h2>{% trx 'आवश्यक योग्यता' 'Requirements' %}</h2>
+      <ul class="check-list">{% for r in job.requirement_lines %}<li>{{ r }}</li>{% endfor %}</ul>
+      {% endif %}
+      {% if job.source_note %}<p class="muted" style="font-size:.9rem"><i class="ti ti-news" aria-hidden="true"></i> {% trx 'स्रोत:' 'Source:' %} {{ job.source_note }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="stack sticky-col" id="apply" style="scroll-margin-top:90px">
+    {% if not job.is_open %}
+      <div class="notice warn"><i class="ti ti-clock-off" aria-hidden="true"></i>{% trx 'यो सूचनाको म्याद सकियो।' 'This notice has closed.' %}</div>
+    {% elif job.apply_mode == 'LINK' %}
+      <div class="card"><h2>{% trx 'आवेदन' 'Apply' %}</h2><p>{% trx 'यो कामको आवेदन तलको आधिकारिक वेबसाइटमा दिनुपर्छ।' 'Apply for this job on the official website below.' %}</p>
+        <a class="btn btn-primary btn-block" href="{{ job.apply_url }}" target="_blank" rel="noopener">{% trx 'आवेदन दिनुहोस्' 'Apply now' %} <i class="ti ti-external-link" aria-hidden="true"></i></a></div>
+    {% elif job.apply_mode == 'IN_PERSON' %}
+      <div class="card"><h2>{% trx 'आवेदन' 'Apply' %}</h2><p>{% trx 'माथिको सम्पर्कमा गएर वा फोन गरेर आवेदन दिनुहोस्।' 'Apply in person or by phone using the contact above.' %}</p></div>
+    {% elif form %}
+      <div class="card">
+        <h2>{% trx 'यहीँबाट आवेदन दिनुहोस्' 'Apply here' %}</h2>
+        <p class="muted">{% trx 'तपाईंको फोन र इमेल सार्वजनिक हुँदैन। छनोट भएमा फोन आउँछ।' 'Your phone and email are never public. You will be called if shortlisted.' %}</p>
+        <form method="post" enctype="multipart/form-data" novalidate data-once>
+          {% csrf_token %}
+          <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+          {% include 'partials/field.html' with field=form.name label='नाम / Name' %}
+          {% include 'partials/field.html' with field=form.phone label='फोन / Phone' %}
+          {% include 'partials/field.html' with field=form.email label='इमेल (ऐच्छिक) / Email (optional)' %}
+          {% include 'partials/field.html' with field=form.tole_text label='टोल / ठाउँ / Tole or place' %}
+          {% include 'partials/field.html' with field=form.education label='शिक्षा / Education' %}
+          {% include 'partials/field.html' with field=form.experience label='अनुभव / Experience' %}
+          {% include 'partials/field.html' with field=form.cv label='बायोडाटा (PDF/फोटो, ऐच्छिक) / CV (optional)' %}
+          <button class="btn btn-primary btn-lg btn-block" type="submit"><i class="ti ti-send" aria-hidden="true"></i>{% trx 'आवेदन पठाउनुहोस्' 'Send application' %}</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

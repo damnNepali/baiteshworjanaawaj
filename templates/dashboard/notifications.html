@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'सूचनाहरू' 'Notifications' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'सूचनाहरू' 'Notifications' %}</h1></div></div>
+<div class="container-narrow" style="padding-bottom:2rem;width:min(980px,100% - 2rem)">
+  {% include 'partials/dash_tabs.html' with active='notifications' %}
+  {% if page.object_list %}
+  <form method="post" style="margin-bottom:1rem">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit"><i class="ti ti-checks"></i>{% trx 'सबै पढिसकेको चिन्ह लगाउनुहोस्' 'Mark all as read' %}</button></form>
+  {% for n in page %}
+  <a class="notif {% if not n.is_read %}unread{% endif %}" href="{% if n.url %}{{ n.url }}{% else %}#{% endif %}" style="text-decoration:none">
+    <i class="ti {% if n.is_read %}ti-bell{% else %}ti-bell-ringing{% endif %}"></i>
+    <div><strong>{% bi n 'title' %}</strong>{% if n.message %}<br><span>{% bi n 'message' %}</span>{% endif %}<br><small class="muted">{{ n.created_at|jdate:LANG }} · {{ n.created_at|date:'H:i' }}</small></div>
+  </a>{% endfor %}
+  {% include 'partials/pagination.html' %}
+  {% else %}<div class="card empty"><i class="ti ti-bell-off"></i><p>{% trx 'कुनै सूचना छैन।' 'You have no notifications.' %}</p></div>{% endif %}
+</div>
+{% endblock %}

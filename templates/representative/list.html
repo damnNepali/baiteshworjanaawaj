@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'प्रतिनिधिहरू' 'Representatives' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'प्रतिनिधिहरू' 'Representatives' %}</h1><p>{% trx 'प्रमाणित प्रतिनिधिहरूको नामावली (वर्णक्रमअनुसार)। यहाँ कुनै अंक, दर्जा वा तुलना गरिँदैन।' 'Verified representatives, listed alphabetically. There are no scores, rankings or comparisons here.' %}</p></div></div>
+<div class="container" style="padding-bottom:2rem">
+  {% if reps %}<div class="grid grid-3">{% for r in reps %}
+    <article class="card rep-card reveal"><span class="avatar">{% if r.photo %}<img src="{{ r.photo.url }}" alt="{{ r.name }}">{% else %}{{ r.name|slice:':1' }}{% endif %}</span><h3 style="margin-bottom:.1rem">{{ r.name }}</h3><p class="muted" style="margin:0">{{ r.position }}</p><p class="muted" style="font-size:.92rem">{{ r.organization }}</p>{% if r.bio %}<p style="font-size:.95rem">{{ r.bio|truncatechars:140 }}</p>{% endif %}</article>{% endfor %}</div>
+  {% else %}<div class="card empty"><i class="ti ti-building-community"></i><p>{% trx 'अहिलेसम्म कुनै प्रतिनिधि प्रमाणित भएका छैनन्।' 'No representatives have been verified yet.' %}</p></div>{% endif %}
+  <div class="card" style="margin-top:2rem"><h3>{% trx 'तपाईं प्रतिनिधि हुनुहुन्छ?' 'Are you a representative?' %}</h3><p class="muted" style="margin:0">{% trx 'प्रतिनिधिको खाता प्रशासकले प्रमाणित गरेपछि मात्र प्रतिक्रिया दिन मिल्छ। सम्पर्क पृष्ठबाट अनुरोध पठाउनुहोस्।' 'Only accounts verified by an administrator can respond. Send a request through the contact page.' %} <a href="{% url 'core:contact' %}">{% trx 'सम्पर्क' 'Contact' %}</a></p></div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'समीक्षा ड्यासबोर्ड' 'Moderation dashboard' %}{% endblock %}
+{% block content %}
+{% include 'partials/staff_head.html' with active='home' %}
+<div class="container" style="padding-bottom:2rem">
+  <div class="kpis">
+    <div class="kpi" style="--tone-fg:var(--warn-fg)"><div class="n">{{ cards.pending }}</div><div class="l">{% trx 'समीक्षा बाँकी' 'Awaiting review' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--violet-fg)"><div class="n">{{ cards.verified }}</div><div class="l">{% trx 'प्रमाणित' 'Verified' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--amber-fg)"><div class="n">{{ cards.in_progress }}</div><div class="l">{% trx 'काम भइरहेको' 'In progress' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--success-fg)"><div class="n">{{ cards.resolved }}</div><div class="l">{% trx 'समाधान भएको' 'Resolved' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--danger-fg)"><div class="n">{{ cards.open_flags }}</div><div class="l">{% trx 'खुला फ्ल्याग' 'Open flags' %}</div></div>
+  </div>
+  <div class="grid grid-2" style="margin-bottom:1.5rem">
+    <div class="card chart-card"><h3>{% trx 'स्थितिअनुसार' 'By status' %}</h3><div><canvas id="chart-status" aria-label="{% trx 'स्थितिअनुसार चार्ट' 'Status chart' %}" role="img"></canvas></div></div>
+    <div class="card chart-card"><h3>{% trx 'मासिक रिपोर्ट' 'Reports per month' %}</h3><div><canvas id="chart-monthly" aria-label="{% trx 'मासिक चार्ट' 'Monthly chart' %}" role="img"></canvas></div></div>
+  </div>
+  <div class="section-head"><h2 style="margin:0">{% trx 'समीक्षा पर्खिरहेका रिपोर्ट' 'Reports waiting for review' %}</h2><a class="btn btn-ghost btn-sm" href="{% url 'dashboard:staff_queue' %}">{% trx 'सबै हेर्नुहोस्' 'See all' %}</a></div>
+  {% include 'partials/staff_table.html' with items=pending %}
+</div>
+{{ chart|json_script:'chart-data' }}
+{% endblock %}
+{% block extra_js %}{% include 'partials/chart_js.html' %}{% endblock %}

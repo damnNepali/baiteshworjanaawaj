@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'प्रश्नोत्तर' 'FAQ' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'बारम्बार सोधिने प्रश्न' 'Frequently asked questions' %}</h1></div></div>
+<div class="container-narrow faq" style="padding-bottom:2rem">
+  {% for f in faqs %}<details class="reveal"><summary>{% bi f 'question' %}</summary><div>{% bi f 'answer' %}</div></details>
+  {% empty %}<div class="card empty"><i class="ti ti-help-circle"></i><p>{% trx 'प्रश्नोत्तर चाँडै थपिनेछ।' 'FAQ entries will be added soon.' %}</p></div>{% endfor %}
+</div>
+{% endblock %}

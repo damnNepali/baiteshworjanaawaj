@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% load static l10n %}
+{% block title %}{{ issue.title }}{% endblock %}
+{% block meta_description %}{{ issue.description|truncatechars:155 }}{% endblock %}
+{% block og_title %}{{ issue.title }} — BAITESHWOR-4 JANAAWAZ{% endblock %}
+{% block og_description %}{{ issue.description|truncatechars:200 }}{% endblock %}
+{% block og_image %}{% if og_image %}{{ og_image }}{% else %}{{ SITE_URL }}{% static 'images/og-image.png' %}{% endif %}{% endblock %}
+{% block canonical %}{{ page_url }}{% endblock %}
+{% block extra_head %}
+{% if issue.latitude %}{% include 'partials/leaflet_css.html' %}{% endif %}
+{% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="container" style="padding-top:1.5rem;--cat:{{ issue.category.color }}">
+  <nav class="breadcrumb" aria-label="{% trx 'पथ' 'Breadcrumb' %}"><a href="{% url 'core:home' %}">{% trx 'गृह' 'Home' %}</a><i class="ti ti-chevron-right"></i><a href="{% url 'issues:list' %}">{% trx 'समस्याहरू' 'Issues' %}</a><i class="ti ti-chevron-right"></i><span>{{ issue.tracking_code }}</span></nav>
+
+  {% if not issue.is_publicly_visible %}<div class="notice warn"><i class="ti ti-eye-off" aria-hidden="true"></i><span>{% trx 'यो समस्या अझै सार्वजनिक भएको छैन। तपाईंलाई मात्र देखिँदैछ।' 'This issue is not public yet. Only you can see this page.' %}</span></div>{% endif %}
+  {% if issue.status == 'DUPLICATE' and issue.duplicate_of %}<div class="notice"><i class="ti ti-copy"></i><span>{% trx 'यो समस्या अर्को रिपोर्टसँग मिलाइएको छ:' 'This report was merged with:' %} <a href="{{ issue.duplicate_of.get_absolute_url }}">{{ issue.duplicate_of.tracking_code }}</a></span></div>{% endif %}
+
+  <div class="detail-grid">
+    <div>
+      {% if gallery %}
+      <div data-gallery>
+        <div class="gallery-main" aria-live="polite"></div>
+        {% if gallery|length > 1 %}
+        <div class="gallery-thumbs" role="group" aria-label="{% trx 'तस्बिरहरू' 'Photos' %}">
+          {% for m in gallery %}<button type="button" data-type="{{ m.media_type }}" data-src="{{ m.file.url }}" data-alt="{{ issue.title }}" aria-label="{% trx 'मिडिया' 'Media' %} {{ forloop.counter }}">{% if m.is_image %}<img src="{{ m.thumb_url }}" alt="" loading="lazy">{% else %}<span class="vid"><i class="ti ti-player-play-filled"></i></span>{% endif %}</button>{% endfor %}
+        </div>
+        {% else %}{% for m in gallery %}<button type="button" hidden data-type="{{ m.media_type }}" data-src="{{ m.file.url }}" data-alt="{{ issue.title }}"></button>{% endfor %}{% endif %}
+      </div>
+      {% else %}
+      <div class="gallery-empty"><i class="ti {{ issue.category.icon }}" aria-hidden="true"></i></div>
+      {% endif %}
+
+      {% if compare %}
+      <div class="card reveal" style="margin-top:1.5rem">
+        <h2><i class="ti ti-arrows-left-right" aria-hidden="true"></i> {% trx 'पहिले र पछि' 'Before and after' %}</h2>
+        <div class="compare" role="group" aria-label="{% trx 'पहिले र पछिको तुलना' 'Before and after comparison' %}">
+          <img src="{{ compare.0.file.url }}" alt="{% trx 'समाधानअघिको अवस्था' 'Before the fix' %}" loading="lazy">
+          <img class="after" src="{{ compare.1.file.url }}" alt="{% trx 'समाधानपछिको अवस्था' 'After the fix' %}" loading="lazy">
+          <span class="lab l">{% trx 'पहिले' 'Before' %}</span><span class="lab r">{% trx 'पछि' 'After' %}</span>
+          <div class="handle" aria-hidden="true"></div>
+          <input type="range" min="0" max="100" value="50" aria-label="{% trx 'तुलना स्लाइडर' 'Comparison slider' %}">
+        </div>
+      </div>
+      {% elif after_media %}
+      <div class="card" style="margin-top:1.5rem"><h2>{% trx 'समाधानको प्रमाण' 'Proof of resolution' %}</h2><div class="tl-media">{% for m in after_media %}{% if m.is_image %}<img src="{{ m.thumb_url }}" data-full="{{ m.file.url }}" alt="{% trx 'समाधानपछिको फोटो' 'After photo' %}" style="width:160px;height:120px">{% else %}<video src="{{ m.file.url }}" controls style="max-width:100%"></video>{% endif %}{% endfor %}</div></div>
+      {% endif %}
+    </div>
+
+    <div class="sticky-col">
+      <div class="row" style="margin-bottom:.8rem">
+        {% include 'partials/status_badge.html' with status=issue.status %}
+        <span class="chip cat-chip"><i class="ti {{ issue.category.icon }}" aria-hidden="true"></i>{% bi issue.category 'name' %}</span>
+        {% if issue.priority == 'HIGH' or issue.priority == 'URGENT' %}<span class="badge warn"><i class="ti {{ issue.priority|priority_icon }}"></i>{{ issue.priority|priority_label:LANG }}</span>{% endif %}
+        {% if issue.is_demo %}<span class="badge demo-tag"><i class="ti ti-flask"></i>{% trx 'डेमो डाटा' 'Demo data' %}</span>{% endif %}
+      </div>
+      <h1 class="detail-title">{{ issue.title }}</h1>
+      <p style="white-space:pre-line">{{ issue.description }}</p>
+      <div class="facts">
+        <div class="fact"><i class="ti ti-hash"></i><div><small>{% trx 'ट्र्याकिङ कोड' 'Tracking code' %}</small><strong>{{ issue.tracking_code }}</strong></div></div>
+        <div class="fact"><i class="ti ti-map-pin"></i><div><small>{% trx 'स्थान' 'Location' %}</small><strong>{% place issue as pl %}{% if pl %}{{ pl }}, {% endif %}{% trx 'वडा' 'Ward' %} {{ issue.ward|jnum:LANG }}, {{ issue.municipality }}{% if issue.address %} · {{ issue.address }}{% endif %}</strong></div></div>
+        <div class="fact"><i class="ti ti-calendar-event"></i><div><small>{% trx 'रिपोर्ट मिति' 'Reported on' %}</small><strong>{{ issue.created_at|jdate:LANG }}</strong></div></div>
+        {% if issue.households_affected %}<div class="fact"><i class="ti ti-home-2"></i><div><small>{% trx 'प्रभावित घरधुरी' 'Households affected' %}</small><strong>{{ issue.households_affected|jnum:LANG }}</strong></div></div>{% endif %}
+        <div class="fact"><i class="ti ti-user"></i><div><small>{% trx 'रिपोर्टर' 'Reporter' %}</small><strong>{% if issue.display_reporter %}{{ issue.display_reporter }}{% else %}{% trx 'गोप्य रिपोर्टर' 'Anonymous reporter' %}{% endif %}</strong></div></div>
+      </div>
+      {% if is_owner %}<a class="btn btn-primary" href="{% if request.user.is_authenticated and issue.reporter_id == request.user.id %}{% url 'dashboard:my_report' issue.pk %}{% else %}{% url 'issues:track_detail' issue.tracking_code %}{% endif %}"><i class="ti ti-edit"></i>{% trx 'मेरो रिपोर्ट व्यवस्थापन' 'Manage my report' %}</a>{% endif %}
+      {% if is_staff_view %}<a class="btn btn-ghost" href="{% url 'dashboard:staff_review' issue.pk %}"><i class="ti ti-shield-check"></i>{% trx 'समीक्षा पृष्ठ' 'Review page' %}</a>{% endif %}
+    </div>
+  </div>
+
+  <div class="detail-grid" style="margin-top:1.5rem">
+    <div class="stack">
+      <div class="card reveal">
+        <h2><i class="ti ti-timeline" aria-hidden="true"></i> {% trx 'प्रगतिको समयरेखा' 'Progress timeline' %}</h2>
+        {% include 'partials/timeline.html' with updates=updates %}
+      </div>
+      <div class="card reveal">
+        <h2><i class="ti ti-building-community" aria-hidden="true"></i> {% trx 'प्रतिनिधिका प्रतिक्रिया' 'Representative responses' %}</h2>
+        {% for r in responses %}
+        <article class="response">
+          <div class="rep-head"><span class="avatar">{% if r.representative.photo %}<img src="{{ r.representative.photo.url }}" alt="">{% else %}{{ r.representative.name|slice:':1' }}{% endif %}</span><div><strong>{{ r.representative.name }}</strong><br><small class="muted">{{ r.representative.position }} · {{ r.representative.organization }}</small></div></div>
+          <p style="white-space:pre-line;margin:0">{{ r.response }}</p>
+          <dl>
+            {% if r.proposed_action %}<div><dt>{% trx 'प्रस्तावित कार्य' 'Proposed action' %}</dt><dd style="white-space:pre-line">{{ r.proposed_action }}</dd></div>{% endif %}
+            {% if r.expected_timeline %}<div><dt>{% trx 'अपेक्षित समयसीमा' 'Expected timeline' %}</dt><dd>{{ r.expected_timeline }}</dd></div>{% endif %}
+            <div><dt>{% trx 'मिति' 'Date' %}</dt><dd>{{ r.created_at|jdate:LANG }}</dd></div>
+          </dl>
+        </article>
+        {% empty %}
+        <p class="muted" style="margin:0">{% trx 'अहिलेसम्म कुनै प्रतिनिधिले प्रतिक्रिया दिएका छैनन्। प्रतिक्रिया आएपछि यहाँ देखिन्छ।' 'No representative has responded yet. Responses will appear here.' %}</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="stack">
+      {% if issue.latitude %}
+      <div class="card"><h2><i class="ti ti-map-pin" aria-hidden="true"></i> {% trx 'स्थान' 'Location' %}</h2><div class="map-box h-detail" id="detail-map" role="region" aria-label="{% trx 'समस्याको स्थान' 'Issue location' %}"></div></div>
+      {% endif %}
+      {% if issue.is_publicly_visible %}
+      <div class="card">
+        <h2><i class="ti ti-share-3" aria-hidden="true"></i> {% trx 'शेयर गर्नुहोस्' 'Share' %}</h2>
+        <div class="share-row">
+          <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://wa.me/?text={{ issue.title|urlencode }}%20{{ page_url|urlencode }}"><i class="ti ti-brand-whatsapp"></i>WhatsApp</a>
+          <a class="btn btn-ghost" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={{ page_url|urlencode }}"><i class="ti ti-brand-facebook"></i>Facebook</a>
+          <button type="button" class="btn btn-ghost" data-copy="{{ page_url }}" data-done="{% trx 'कपी भयो' 'Copied' %}"><i class="ti ti-link"></i><span class="copy-label">{% trx 'लिङ्क कपी' 'Copy link' %}</span></button>
+        </div>
+        <div class="qr-box" style="margin-top:1.2rem"><img src="{% url 'issues:qr' issue.slug %}" alt="{% trx 'यो समस्याको QR कोड' 'QR code for this issue' %}" width="108" height="108"><p class="muted" style="margin:0;font-size:.92rem">{% trx 'स्क्यान गरेर यो समस्या खोल्नुहोस्।' 'Scan to open this issue.' %}</p></div>
+      </div>
+      {% endif %}
+      <div class="card">
+        <h2><i class="ti ti-heart-handshake" aria-hidden="true"></i> {% trx 'तपाईंको सहयोग' 'How you can help' %}</h2>
+        <p class="muted">{% trx 'यही समस्या तपाईंले पनि देख्नुभएको छ भने थप फोटो वा जानकारीसहित नयाँ रिपोर्ट गर्नुहोस्।' 'If you have seen the same problem, file a report with more photos or details.' %}</p>
+        <a class="btn btn-primary" href="{% url 'issues:report' %}"><i class="ti ti-plus"></i>{% trx 'रिपोर्ट गर्नुहोस्' 'Report a problem' %}</a>
+      </div>
+      {% if issue.is_publicly_visible %}
+      <details class="card card-flat">
+        <summary style="cursor:pointer;font-weight:700"><i class="ti ti-flag" aria-hidden="true"></i> {% trx 'यो रिपोर्टमा समस्या छ?' 'Something wrong with this report?' %}</summary>
+        <form method="post" action="{% url 'issues:flag' issue.slug %}" style="margin-top:1rem" data-once>{% csrf_token %}
+          {% include 'partials/field.html' with field=flag_form.reason %}
+          {% include 'partials/field.html' with field=flag_form.description hide_required=True %}
+          <button class="btn btn-danger btn-sm" type="submit">{% trx 'रिपोर्ट पठाउनुहोस्' 'Send flag' %}</button>
+        </form>
+      </details>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related %}
+  <section style="margin-top:3rem"><h2>{% trx 'सम्बन्धित समस्याहरू' 'Related issues' %}</h2>
+    <div class="grid grid-3">{% for issue in related %}{% include 'partials/issue_card.html' %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+{% if issue.latitude %}
+{% include 'partials/leaflet_js.html' %}
+<script>document.addEventListener('DOMContentLoaded', function () { JN.initPinMap('detail-map', {{ issue.latitude|unlocalize }}, {{ issue.longitude|unlocalize }}, "{{ issue.status }}"); });</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ issue.tracking_code }} · {{ issue.title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <div class="breadcrumb">{% if request.user.is_authenticated %}<a href="{% url 'dashboard:my_reports' %}">{% trx 'मेरा रिपोर्ट' 'My reports' %}</a>{% else %}<a href="{% url 'issues:track' %}">{% trx 'रिपोर्ट ट्र्याक' 'Track a report' %}</a>{% endif %}<i class="ti ti-chevron-right"></i><span>{{ issue.tracking_code }}</span></div>
+  <div class="row">{% include 'partials/status_badge.html' with status=issue.status %}<span class="chip cat-chip" style="--cat:{{ issue.category.color }}"><i class="ti {{ issue.category.icon }}"></i>{% bi issue.category 'name' %}</span></div>
+  <h1 style="margin-top:.6rem">{{ issue.title }}</h1>
+  <p>{{ issue.tracking_code }} · {{ issue.created_at|jdate:LANG }}</p>
+</div></div>
+<div class="container" style="padding-bottom:2rem">
+  {% if issue.status == 'NEEDS_INFO' %}
+  <div class="notice warn"><i class="ti ti-help-circle"></i><span>{% trx 'समीक्षकले थप जानकारी मागेका छन्। तल जवाफ पठाउनुहोस्।' 'A reviewer needs more information. Please reply below.' %}</span></div>
+  <div class="card" style="margin-bottom:1.5rem"><h2>{% trx 'थप जानकारी पठाउनुहोस्' 'Send more information' %}</h2>
+    <form method="post" enctype="multipart/form-data" data-once>{% csrf_token %}<input type="hidden" name="action" value="add_info">
+      {% include 'partials/field.html' with field=info_form.message label='सन्देश / Message' %}
+      <div class="field"><label for="ai-media">{% trx 'थप फोटो/भिडियो' 'More photos/videos' %}</label><input class="input" id="ai-media" type="file" name="media" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"></div>
+      <button class="btn btn-primary" type="submit"><i class="ti ti-send"></i>{% trx 'पठाउनुहोस्' 'Send' %}</button></form></div>
+  {% elif issue.status == 'RESOLVED' %}
+  <div class="notice success"><i class="ti ti-circle-check"></i><span>{% trx 'यो समस्या समाधान भएको जनाइएको छ। के तपाईं सहमत हुनुहुन्छ?' 'This issue was marked resolved. Do you agree?' %}</span></div>
+  <div class="grid grid-2" style="margin-bottom:1.5rem">
+    <form class="card" method="post" data-once>{% csrf_token %}<input type="hidden" name="action" value="confirm"><h3>{% trx 'हो, समाधान भयो' 'Yes, it is fixed' %}</h3><p class="muted">{% trx 'पुष्टि गरेपछि रिपोर्ट बन्द हुन्छ।' 'Confirming closes the report.' %}</p><button class="btn btn-success" type="submit"><i class="ti ti-check"></i>{% trx 'समाधान पुष्टि गर्नुहोस्' 'Confirm the fix' %}</button></form>
+    <form class="card" method="post" data-once>{% csrf_token %}<input type="hidden" name="action" value="dispute"><h3>{% trx 'होइन, अझै समस्या छ' 'No, it is still a problem' %}</h3>{% include 'partials/field.html' with field=dispute_form.reason label='कारण / Reason' %}<button class="btn btn-danger" type="submit"><i class="ti ti-x"></i>{% trx 'असहमति जनाउनुहोस्' 'Dispute the fix' %}</button></form>
+  </div>
+  {% elif issue.status == 'REJECTED' %}
+  <div class="notice danger"><i class="ti ti-circle-x"></i><span>{% trx 'यो रिपोर्ट सार्वजनिक गर्न मिलेन। कारण तलको समयरेखामा हेर्नुहोस्।' 'This report could not be published. See the reason in the timeline below.' %}</span></div>
+  {% elif not issue.is_publicly_visible %}
+  <div class="notice"><i class="ti ti-clock"></i><span>{% trx 'तपाईंको रिपोर्ट समीक्षामा छ। प्रमाणित भएपछि सार्वजनिक हुनेछ।' 'Your report is under review. It becomes public once verified.' %}</span></div>
+  {% endif %}
+
+  <div class="detail-grid">
+    <div class="stack">
+      <div class="card reveal"><h2>{% trx 'समयरेखा' 'Timeline' %}</h2>{% include 'partials/timeline.html' with updates=updates %}</div>
+      {% if responses %}<div class="card"><h2>{% trx 'प्रतिनिधिका प्रतिक्रिया' 'Representative responses' %}</h2>
+        {% for r in responses %}<article class="response"><strong>{{ r.representative.name }}</strong> <small class="muted">· {{ r.representative.position }}</small><p style="white-space:pre-line;margin:.5rem 0 0">{{ r.response }}</p>{% if r.expected_timeline %}<p class="muted" style="margin:.4rem 0 0"><i class="ti ti-clock"></i> {{ r.expected_timeline }}</p>{% endif %}</article>{% endfor %}</div>{% endif %}
+    </div>
+    <div class="stack">
+      <div class="card"><h2>{% trx 'रिपोर्टको विवरण' 'Report details' %}</h2><p style="white-space:pre-line">{{ issue.description }}</p>
+        <p class="muted" style="margin:0"><i class="ti ti-map-pin"></i> {% place issue as pl %}{% if pl %}{{ pl }}, {% endif %}{% trx 'वडा' 'Ward' %} {{ issue.ward|jnum:LANG }}</p></div>
+      {% if media %}<div class="card"><h2>{% trx 'फोटो/भिडियो' 'Photos/videos' %}</h2><div class="tl-media">{% for m in media %}{% if m.is_image %}<img src="{{ m.thumb_url }}" data-full="{{ m.file.url }}" alt="{{ issue.title }}" style="width:110px;height:84px">{% else %}<video src="{{ m.file.url }}" controls preload="metadata" style="max-width:100%"></video>{% endif %}{% endfor %}</div></div>{% endif %}
+      {% if issue.is_publicly_visible %}<a class="btn btn-ghost" href="{{ issue.get_absolute_url }}"><i class="ti ti-world"></i>{% trx 'सार्वजनिक पृष्ठ हेर्नुहोस्' 'View public page' %}</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

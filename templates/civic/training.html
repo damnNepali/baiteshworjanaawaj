@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% trx 'सीप तालिम' 'Skills training' %}{% endblock %}
+{% block meta_description %}{% trx 'विद्यालय र कलेज पढ्दै पार्ट टाइम काम गर्न चाहनेलाई AI, कन्टेन्ट क्रिएसन, भिडियो र फोटो सम्पादनको तालिम।' 'Training in AI, content creation, video and photo editing for school and college students who want part-time work.' %}{% endblock %}
+{% block content %}
+<section class="train-hero has-photo" style="--ph:url('{% static 'images/village/school-ground.jpg' %}')">
+  <div class="container">
+    <span class="hero-eyebrow"><i class="ti ti-sparkles" aria-hidden="true"></i>{% trx 'पढ्दै कमाउँदै' 'Learn while you study, earn while you learn' %}</span>
+    <h1>{% trx 'सीप सिक्नुहोस्, काम पाउनुहोस्' 'Learn a skill, get to work' %}</h1>
+    <p class="subtitle">{% trx 'स्कुल वा कलेज पढ्दै पार्ट टाइम काम गर्न चाहनुहुन्छ? AI, कन्टेन्ट क्रिएसन, भिडियो सम्पादन, फोटो सम्पादन तथा प्राविधिक र गैर-प्राविधिक कामको व्यावहारिक तालिम दिन्छौँ, ताकि तपाईं सीप लिएर कामसम्म पुग्नुहोस्।' 'Studying at school or college and want part-time work? We give hands-on training in AI, content creation, video editing, photo editing and other technical and non-technical work, so you leave with a skill and a path to a job.' %}</p>
+    <div class="train-steps">
+      <div><b>१</b><span>{% trx 'दर्ता' 'Register' %}</span></div>
+      <div><b>२</b><span>{% trx 'तालिम' 'Train' %}</span></div>
+      <div><b>३</b><span>{% trx 'अभ्यास र मूल्यांकन' 'Practise & assess' %}</span></div>
+      <div><b>४</b><span>{% trx 'कामसम्म' 'Placement' %}</span></div>
+    </div>
+  </div>
+</section>
+<div class="container" style="padding:2rem 0">
+  {% if programs %}
+  <div class="row" style="margin-bottom:1.2rem" role="group">
+    <button type="button" class="chip on" data-track="">{% trx 'सबै' 'All' %}</button>
+    {% for value, label in tracks %}<button type="button" class="chip" data-track="{{ value }}">{{ label|choice_part:LANG }}</button>{% endfor %}
+  </div>
+  <div class="grid grid-3">
+    {% for p in programs %}
+    <article class="card lift train-card" data-track-card="{{ p.track }}">
+      <span class="train-icon t-{{ p.track|lower }}"><i class="ti {% if p.track == 'AI' %}ti-robot{% elif p.track == 'CONTENT' %}ti-brand-youtube{% elif p.track == 'VIDEO' %}ti-movie{% elif p.track == 'PHOTO' %}ti-photo-edit{% elif p.track == 'TECH' %}ti-device-laptop{% else %}ti-briefcase{% endif %}" aria-hidden="true"></i></span>
+      <h3>{% bi p 'title' %}</h3>
+      <p class="muted">{% bi p 'summary' %}</p>
+      <ul class="job-facts">
+        {% if p.duration_ne %}<li><i class="ti ti-hourglass" aria-hidden="true"></i>{% bi p 'duration' %}</li>{% endif %}
+        {% if p.schedule_ne %}<li><i class="ti ti-clock" aria-hidden="true"></i>{% bi p 'schedule' %}</li>{% endif %}
+        <li><i class="ti ti-coin" aria-hidden="true"></i>{% bi p 'fee' %}</li>
+        {% if p.starts_on %}<li><i class="ti ti-calendar" aria-hidden="true"></i>{% trx 'सुरु' 'Starts' %} {{ p.starts_on|jdate:LANG }}</li>{% endif %}
+      </ul>
+      {% if p.placement_note_ne %}<p class="placement"><i class="ti ti-rosette-discount-check" aria-hidden="true"></i>{% bi p 'placement_note' %}</p>{% endif %}
+      <div class="row" style="margin-top:auto">
+        {% if p.is_open %}<a class="btn btn-primary" href="{% url 'civic:training_detail' p.pk %}#apply">{% trx 'दर्ता गर्नुहोस्' 'Register' %}</a>
+        <span class="muted" style="font-size:.9rem">{{ p.seats_left|jnum:LANG }} {% trx 'सिट बाँकी' 'seats left' %}</span>
+        {% else %}<a class="btn btn-ghost" href="{% url 'civic:training_detail' p.pk %}">{% trx 'विवरण' 'Details' %}</a><span class="badge muted">{% trx 'दर्ता बन्द' 'Closed' %}</span>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="card empty"><i class="ti ti-school"></i><p>{% trx 'तालिमको तालिका चाँडै सार्वजनिक हुनेछ।' 'The training schedule will be published soon.' %}</p></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(function () {
+  const chips = document.querySelectorAll('[data-track]');
+  chips.forEach((c) => c.addEventListener('click', () => {
+    chips.forEach((x) => x.classList.toggle('on', x === c));
+    document.querySelectorAll('[data-track-card]').forEach((card) => {
+      card.hidden = !!c.dataset.track && card.dataset.trackCard !== c.dataset.track;
+    });
+  }));
+})();
+</script>
+{% endblock %}

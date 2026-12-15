@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'समस्याहरू' 'Issues' %}{% endblock %}
+{% block meta_description %}{% trx 'बैतिश्वर–४ का प्रमाणित सार्वजनिक समस्याहरू खोज्नुहोस् र फिल्टर गर्नुहोस्।' 'Search and filter verified public issues in Baiteshwor Ward 4.' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container">
+  <h1>{% trx 'समस्याहरू' 'Issues' %}</h1>
+  <p>{% trx 'प्रमाणित समस्याहरू मात्र। खोज्नुहोस्, फिल्टर गर्नुहोस् र प्रगति हेर्नुहोस्।' 'Verified issues only. Search, filter and follow their progress.' %}</p>
+</div></div>
+<div class="container" style="padding-bottom:2rem">
+  <form class="card card-flat" method="get" role="search" aria-label="{% trx 'समस्या खोजी' 'Issue search' %}">
+    <div class="field search-wrap" style="margin-bottom:1rem"><i class="ti ti-search" aria-hidden="true"></i>
+      <label class="sr-only" for="q">{% trx 'खोज्नुहोस्' 'Search' %}</label>
+      <input class="input" id="q" type="search" name="q" value="{{ params.q }}" placeholder="{% trx 'शीर्षक, टोल वा वर्ग खोज्नुहोस्…' 'Search title, tole or category…' %}">
+    </div>
+    <div class="filters">
+      <div class="field"><label for="f-cat">{% trx 'वर्ग' 'Category' %}</label>
+        <select class="input" id="f-cat" name="category"><option value="">{% trx 'सबै' 'All' %}</option>{% for c in categories %}<option value="{{ c.slug }}" {% if params.category == c.slug %}selected{% endif %}>{% bi c 'name' %}</option>{% endfor %}</select></div>
+      <div class="field"><label for="f-status">{% trx 'स्थिति' 'Status' %}</label>
+        <select class="input" id="f-status" name="status"><option value="">{% trx 'सबै' 'All' %}</option>{% for s in statuses %}<option value="{{ s.value }}" {% if params.status == s.value %}selected{% endif %}>{{ s.value|status_label:LANG }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="f-tole">{% trx 'टोल' 'Tole' %}</label>
+        <select class="input" id="f-tole" name="tole"><option value="">{% trx 'सबै' 'All' %}</option>{% for t in toles %}<option value="{{ t.id }}" {% if params.tole == t.id|stringformat:'s' %}selected{% endif %}>{% bi t 'name' %}</option>{% endfor %}</select></div>
+      <div class="field"><label for="f-from">{% trx 'मितिदेखि' 'From' %}</label><input class="input" id="f-from" type="date" name="date_from" value="{{ params.date_from }}"></div>
+      <div class="field"><label for="f-to">{% trx 'मितिसम्म' 'To' %}</label><input class="input" id="f-to" type="date" name="date_to" value="{{ params.date_to }}"></div>
+      <div class="field"><label for="f-sort">{% trx 'क्रम' 'Sort' %}</label>
+        <select class="input" id="f-sort" name="sort"><option value="newest" {% if params.sort == 'newest' %}selected{% endif %}>{% trx 'नयाँ पहिले' 'Newest first' %}</option><option value="oldest" {% if params.sort == 'oldest' %}selected{% endif %}>{% trx 'पुराना पहिले' 'Oldest first' %}</option><option value="updated" {% if params.sort == 'updated' %}selected{% endif %}>{% trx 'भर्खर अपडेट' 'Recently updated' %}</option></select></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit"><i class="ti ti-filter" aria-hidden="true"></i>{% trx 'फिल्टर लगाउनुहोस्' 'Apply filters' %}</button><a class="btn btn-ghost" href="{% url 'issues:list' %}">{% trx 'रिसेट' 'Reset' %}</a></div>
+  </form>
+
+  <p class="muted" style="margin:1.4rem 0 1rem" aria-live="polite"><strong>{{ total|jnum:LANG }}</strong> {% trx 'समस्या भेटियो' 'issues found' %}</p>
+  {% if page %}
+    {% if page.object_list %}
+    <div class="grid grid-3">{% for issue in page %}{% include 'partials/issue_card.html' %}{% endfor %}</div>
+    {% include 'partials/pagination.html' %}
+    {% else %}
+    <div class="card empty"><i class="ti ti-search-off"></i><h3>{% trx 'कुनै समस्या भेटिएन' 'No issues match' %}</h3><p>{% trx 'फिल्टर हटाएर वा अर्को शब्दले खोज्नुहोस्।' 'Try removing a filter or using different words.' %}</p><a class="btn btn-primary" href="{% url 'issues:list' %}">{% trx 'सबै समस्या हेर्नुहोस्' 'Show all issues' %}</a></div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

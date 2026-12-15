@@ -1,0 +1,6 @@
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ label|default:field.label }}{% if field.field.required and not hide_required %} <span aria-hidden="true" style="color:var(--danger-fg)">*</span>{% endif %}</label>
+  {{ field }}
+  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+  {% if field.errors %}<ul class="errorlist" role="alert">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'मेरो ड्यासबोर्ड' 'My dashboard' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'नमस्ते' 'Hello' %}, {{ request.user.first_name|default:request.user.username }}</h1><p>{% trx 'तपाईंले गरेका रिपोर्ट र तिनको प्रगति यहाँ देखिन्छ।' 'Your reports and their progress appear here.' %}</p></div></div>
+<div class="container" style="padding-bottom:2rem">
+  {% include 'partials/dash_tabs.html' with active='home' %}
+  <div class="kpis">
+    <div class="kpi" style="--tone-fg:var(--info-fg)"><div class="n" data-count="{{ counts.total }}">{{ counts.total }}</div><div class="l">{% trx 'मेरा रिपोर्ट' 'My reports' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--violet-fg)"><div class="n" data-count="{{ counts.verified }}">{{ counts.verified }}</div><div class="l">{% trx 'प्रमाणित' 'Verified' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--amber-fg)"><div class="n" data-count="{{ counts.in_progress }}">{{ counts.in_progress }}</div><div class="l">{% trx 'काम भइरहेको' 'In progress' %}</div></div>
+    <div class="kpi" style="--tone-fg:var(--success-fg)"><div class="n" data-count="{{ counts.resolved }}">{{ counts.resolved }}</div><div class="l">{% trx 'समाधान भएको' 'Resolved' %}</div></div>
+  </div>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="section-head" style="margin-bottom:1rem"><h2 style="margin:0">{% trx 'भर्खरका रिपोर्ट' 'Recent reports' %}</h2><a href="{% url 'dashboard:my_reports' %}">{% trx 'सबै' 'All' %}</a></div>
+      {% for issue in recent %}
+      <a class="notif" href="{% url 'dashboard:my_report' issue.pk %}" style="text-decoration:none">
+        <i class="ti {{ issue.category.icon }}" style="color:{{ issue.category.color }}"></i>
+        <div style="flex:1"><strong>{{ issue.title }}</strong><br><small class="muted">{{ issue.tracking_code }} · {{ issue.created_at|jdate:LANG }}</small></div>
+        {% include 'partials/status_badge.html' with status=issue.status %}
+      </a>
+      {% empty %}
+      <div class="empty" style="padding:1.5rem"><i class="ti ti-camera-plus"></i><p>{% trx 'तपाईंले अहिलेसम्म कुनै रिपोर्ट गर्नुभएको छैन।' 'You have not filed any report yet.' %}</p><a class="btn btn-accent" href="{% url 'issues:report' %}">{% trx 'पहिलो रिपोर्ट' 'File your first report' %}</a></div>
+      {% endfor %}
+    </div>
+    <div class="card">
+      <div class="section-head" style="margin-bottom:1rem"><h2 style="margin:0">{% trx 'सूचनाहरू' 'Notifications' %}</h2><a href="{% url 'dashboard:notifications' %}">{% trx 'सबै' 'All' %}</a></div>
+      {% for n in notes %}<div class="notif {% if not n.is_read %}unread{% endif %}"><i class="ti ti-bell"></i><div><strong>{% bi n 'title' %}</strong><br><small class="muted">{{ n.created_at|jdate:LANG }}</small></div></div>
+      {% empty %}<p class="muted">{% trx 'कुनै सूचना छैन।' 'No notifications.' %}</p>{% endfor %}
+    </div>
+  </div>
+  <form method="post" action="{% url 'accounts:logout' %}" style="margin-top:2rem">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit"><i class="ti ti-logout"></i>{% trx 'लगआउट' 'Log out' %}</button></form>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}403{% endblock %}
+{% block content %}
+<div class="error-page"><div class="container">
+  <div class="error-code" aria-hidden="true">४०३</div>
+  <h1>यो पृष्ठ हेर्ने अनुमति छैन।</h1>
+  <p class="muted">You do not have permission to open this page. If you think this is a mistake, log in with the right account.</p>
+  <div class="row" style="justify-content:center;margin-top:1.4rem"><a class="btn btn-primary" href="/accounts/login/"><i class="ti ti-login"></i>लगइन / Log in</a><a class="btn btn-ghost" href="/">गृहपृष्ठ / Home</a></div>
+</div></div>
+{% endblock %}

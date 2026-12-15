@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'हाम्रो बारेमा' 'About' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'हाम्रो बारेमा' 'About Janaawaz' %}</h1><p>{% trx 'समस्या देखाऔँ, समाधान खोजौँ।' 'Show the problem, find the solution.' %}</p></div></div>
+<div class="container" style="padding-bottom:2rem">
+  <div class="prose">
+    <p>{% trx 'BAITESHWOR-4 JANAAWAZ बैतेश्वर गाउँपालिका वडा नं. ४ (दोलखा) का सार्वजनिक तथा सामुदायिक समस्याहरू व्यवस्थित रूपमा दर्ता, प्रमाणीकरण र ट्र्याक गर्ने एक नागरिक मञ्च हो, जुन राष्ट्रिय स्वतन्त्र पार्टीका बैतेश्वर–४ का सभापति बिनोद कुमार दाहालको पहलमा बनेको हो। यसको उद्देश्य समस्यालाई तथ्य, फोटो र स्थानसहित स्पष्ट देखाउनु र समाधानसम्मको यात्रा सबैले हेर्न सक्ने बनाउनु हो।' 'BAITESHWOR-4 JANAAWAZ is a civic platform for reporting, verifying and tracking public and community problems in Ward 4 of Baiteshwor Rural Municipality, Dolakha. It was created on the initiative of Binod Kumar Dahal, Chairperson of the Rastriya Swatantra Party, Baiteshwor-4. It aims to show problems clearly with facts, photos and locations, and to make the path to a fix visible to everyone.' %}</p>
+  </div>
+  <div style="margin-top:2.5rem">{% include 'partials/ward_showcase.html' %}</div>
+  <h2 style="margin-top:2.5rem">{% trx 'हाम्रा सिद्धान्त' 'Our principles' %}</h2>
+  <div class="principles">
+    <div class="card principle"><i class="ti ti-eye"></i><h3>{% trx 'खुलापन' 'Openness' %}</h3><p class="muted" style="margin:0">{% trx 'यो मञ्च कसको पहलमा बनेको हो भन्ने कुरा हामी खुलस्त भन्छौँ, र कुनै पनि नागरिकले रिपोर्ट गर्न सक्छन्।' 'We are open about who is behind this platform, and any citizen can file a report.' %}</p></div>
+    <div class="card principle"><i class="ti ti-rosette-discount-check"></i><h3>{% trx 'प्रमाणित जानकारी' 'Verified information' %}</h3><p class="muted" style="margin:0">{% trx 'समीक्षकले जाँचेपछि मात्र समस्या सार्वजनिक हुन्छ।' 'A problem becomes public only after a reviewer checks it.' %}</p></div>
+    <div class="card principle"><i class="ti ti-lock"></i><h3>{% trx 'गोपनीयता' 'Privacy' %}</h3><p class="muted" style="margin:0">{% trx 'फोन, इमेल र ठेगाना सार्वजनिक हुँदैन। फोटोको GPS हटाइन्छ।' 'Phone, email and contact data are never public. GPS is stripped from photos.' %}</p></div>
+    <div class="card principle"><i class="ti ti-heart-handshake"></i><h3>{% trx 'सम्मान' 'Respect' %}</h3><p class="muted" style="margin:0">{% trx 'समस्यामा केन्द्रित, व्यक्तिगत आक्षेपमुक्त, सबैका लागि निष्पक्ष।' 'Focused on problems, free of personal attacks, fair to everyone.' %}</p></div>
+  </div>
+  <h2 style="margin-top:2.5rem">{% trx 'रिपोर्टको यात्रा' 'The journey of a report' %}</h2>
+  <div class="prose"><ul>
+    <li>{% trx 'रिपोर्ट पेश हुन्छ र “पेश गरिएको” स्थितिमा रहन्छ।' 'A report is submitted and stays “Submitted”.' %}</li>
+    <li>{% trx 'समीक्षकले प्रमाणित गर्छन्, थप जानकारी माग्छन्, अस्वीकृत गर्छन् वा दोहोरो भए मिलाउँछन्।' 'A reviewer verifies it, asks for more information, rejects it, or merges duplicates.' %}</li>
+    <li>{% trx 'प्रमाणित भएपछि सार्वजनिक हुन्छ र प्रतिनिधिले प्रतिक्रिया दिन सक्छन्।' 'Once verified it is public and representatives can respond.' %}</li>
+    <li>{% trx 'काम सुरु हुन्छ र अपडेट राखिन्छ।' 'Work starts and updates are posted.' %}</li>
+    <li>{% trx 'समाधान भएको जनाउन “पछि” को फोटो/भिडियो चाहिन्छ; त्यसपछि रिपोर्टरले पुष्टि वा असहमति जनाउँछन्।' 'Marking an issue resolved needs an “after” photo or video; then the reporter confirms or disputes it.' %}</li>
+  </ul></div>
+  <div class="card" style="margin-top:2rem"><h3>{% trx 'सीमा' 'Limits' %}</h3><p class="muted" style="margin:0">{% trx 'यो प्लेटफर्म सरकारी निकाय होइन र आपत्कालीन सेवा पनि होइन। ज्यान जोखिममा भए तुरुन्त प्रहरी (१००) वा नजिकको स्वास्थ्य संस्थामा सम्पर्क गर्नुहोस्।' 'This platform is not a government body and not an emergency service. If someone’s life is at risk, call the police (100) or the nearest health facility immediately.' %}</p></div>
+</div>
+{% endblock %}

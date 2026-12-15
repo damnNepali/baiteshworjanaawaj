@@ -1,0 +1,13 @@
+{% if hero_media.film or hero_media.watch_embed %}
+<dialog class="video-dialog" id="drone-dialog" aria-label="{% trx 'ड्रोन भिडियो' 'Drone video' %}">
+  <button type="button" class="icon-btn" data-close-dialog aria-label="{% trx 'बन्द गर्नुहोस्' 'Close' %}"><i class="ti ti-x" aria-hidden="true"></i></button>
+  <div class="video-frame">
+    {% if hero_media.film %}
+    <video controls playsinline preload="none" poster="{{ hero_media.poster }}" data-film><source src="{{ hero_media.film }}" type="video/mp4"></video>
+    {% else %}
+    <iframe data-src="{{ hero_media.watch_embed }}" title="{% trx 'बैतेश्वरको ड्रोन दृश्य' 'Drone view of Baiteshwor' %}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+    {% endif %}
+  </div>
+  <p class="muted" style="margin:.7rem 0 0;font-size:.9rem">{% trx 'बैतेश्वर–४ र मैनापोखरी बजार · ड्रोन: बिनोद कुमार दाहाल' 'Baiteshwor-4 & Mainapokhari Bazar · Drone: Binod Kumar Dahal' %}{% if hero_media.facebook_url %} · <a href="{{ hero_media.facebook_url }}" target="_blank" rel="noopener">{% trx 'फेसबुकमा हेर्नुहोस्' 'Watch on Facebook' %} <i class="ti ti-external-link" aria-hidden="true"></i></a>{% endif %}</p>
+</dialog>
+{% endif %}

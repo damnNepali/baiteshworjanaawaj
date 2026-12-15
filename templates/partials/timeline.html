@@ -1,0 +1,13 @@
+{% if updates %}
+<ol class="timeline">
+  {% for u in updates %}
+  <li class="tl-item" style="--i:{{ forloop.counter0 }};--tone-bg:var(--{% if u.status %}{{ u.status|status_tone }}{% else %}neutral{% endif %}-bg);--tone-fg:var(--{% if u.status %}{{ u.status|status_tone }}{% else %}neutral{% endif %}-fg)">
+    <span class="tl-dot" style="--i:{{ forloop.counter0 }}"><i class="ti {% if u.kind == 'RESPONSE' %}ti-message-circle{% elif u.kind == 'UPDATE' %}ti-photo{% elif u.kind == 'INFO' %}ti-help-circle{% elif u.status %}{{ u.status|status_icon }}{% else %}ti-point{% endif %}" aria-hidden="true"></i></span>
+    <div class="tl-date">{{ u.created_at|jdate:LANG }} · {{ u.created_at|date:'H:i' }}</div>
+    <div class="tl-title">{% bi u 'title' %}</div>
+    {% if u.description %}<p class="tl-text">{{ u.description }}</p>{% endif %}
+    {% if u.media.all %}<div class="tl-media">{% for m in u.media.all %}{% if m.is_image %}<img src="{{ m.thumb_url }}" data-full="{{ m.file.url }}" alt="{% trx 'अपडेटको फोटो' 'Update photo' %}" loading="lazy">{% else %}<video src="{{ m.file.url }}" controls preload="metadata" style="max-width:220px;border-radius:10px"></video>{% endif %}{% endfor %}</div>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}<p class="muted" style="margin:0">{% trx 'अहिले कुनै अपडेट छैन।' 'No updates yet.' %}</p>{% endif %}

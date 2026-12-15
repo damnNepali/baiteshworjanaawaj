@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}{% trx 'सम्पर्क' 'Contact' %}{% endblock %}
+{% block content %}
+<div class="page-head"><div class="container"><h1>{% trx 'सम्पर्क' 'Contact us' %}</h1><p>{% trx 'सुझाव, गुनासो वा प्रतिनिधि खाता प्रमाणीकरणको अनुरोध पठाउनुहोस्।' 'Send feedback, a complaint, or a request to verify a representative account.' %}</p></div></div>
+<div class="container-narrow" style="padding-bottom:2rem"><form class="card" method="post" novalidate data-once>{% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="grid grid-2">{% include 'partials/field.html' with field=form.name label='नाम / Name' %}{% include 'partials/field.html' with field=form.phone label='फोन / Phone' hide_required=True %}</div>
+  {% include 'partials/field.html' with field=form.email label='इमेल / Email' hide_required=True %}
+  {% include 'partials/field.html' with field=form.subject label='विषय / Subject' %}
+  {% include 'partials/field.html' with field=form.message label='सन्देश / Message' %}
+  <button class="btn btn-primary btn-lg" type="submit"><i class="ti ti-send"></i>{% trx 'सन्देश पठाउनुहोस्' 'Send message' %}</button></form></div>
+{% endblock %}

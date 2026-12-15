@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% load l10n %}
+{% block title %}{% trx 'समीक्षा' 'Review' %} · {{ issue.tracking_code }}{% endblock %}
+{% block content %}
+{% include 'partials/staff_head.html' with active='queue' %}
+<div class="container" style="padding-bottom:2rem">
+  <div class="row" style="margin-bottom:1rem">{% include 'partials/status_badge.html' with status=issue.status %}
+    <span class="chip cat-chip" style="--cat:{{ issue.category.color }}"><i class="ti {{ issue.category.icon }}"></i>{% bi issue.category 'name' %}</span>
+    <span class="badge"><i class="ti {{ issue.priority|priority_icon }}"></i>{{ issue.priority|priority_label:LANG }}</span>
+    {% if issue.is_demo %}<span class="badge demo-tag">demo</span>{% endif %}
+    {% if not issue.is_public %}<span class="badge danger"><i class="ti ti-eye-off"></i>{% trx 'लुकाइएको' 'Hidden' %}</span>{% endif %}
+    {% if issue.is_publicly_visible %}<a class="btn btn-ghost btn-sm" href="{{ issue.get_absolute_url }}"><i class="ti ti-world"></i>{% trx 'सार्वजनिक पृष्ठ' 'Public page' %}</a><a class="btn btn-ghost btn-sm" href="{% url 'dashboard:staff_card' issue.pk %}" target="_blank"><i class="ti ti-photo"></i>{% trx 'सेयर कार्ड' 'Share card' %}</a>{% endif %}
+    <a class="btn btn-ghost btn-sm" href="{% url 'admin:issues_issue_change' issue.pk %}" target="_blank"><i class="ti ti-edit"></i>{% trx 'टोल/स्थान मिलाउनुहोस् (एडमिन)' 'Fix tole / place (admin)' %}</a>
+  </div>
+  <div class="review-grid">
+    <div class="stack">
+      <div class="card"><h1 style="font-size:1.6rem">{{ issue.title }}</h1><p style="white-space:pre-line">{{ issue.description }}</p>
+        <div class="facts">
+          <div class="fact"><i class="ti ti-hash"></i><div><small>{% trx 'कोड' 'Code' %}</small><strong>{{ issue.tracking_code }}</strong></div></div>
+          <div class="fact"><i class="ti ti-map-pin"></i><div><small>{% trx 'स्थान' 'Location' %}</small><strong>{% place issue as pl %}{% if pl %}{{ pl }}, {% endif %}{% trx 'वडा' 'Ward' %} {{ issue.ward|jnum:LANG }}{% if issue.address %} · {{ issue.address }}{% endif %}{% if issue.latitude %} · <a href="https://www.openstreetmap.org/?mlat={{ issue.latitude|unlocalize }}&mlon={{ issue.longitude|unlocalize }}#map=17/{{ issue.latitude|unlocalize }}/{{ issue.longitude|unlocalize }}" target="_blank" rel="noopener">OSM</a>{% endif %}</strong></div></div>
+          {% if issue.households_affected %}<div class="fact"><i class="ti ti-home-2"></i><div><small>{% trx 'प्रभावित घरधुरी' 'Households' %}</small><strong>{{ issue.households_affected }}</strong></div></div>{% endif %}
+        </div>
+        {% if media %}<div class="tl-media">{% for m in media %}{% if m.is_image %}<img src="{{ m.thumb_url }}" data-full="{{ m.file.url }}" alt="{{ issue.title }}" style="width:120px;height:90px">{% else %}<video src="{{ m.file.url }}" controls preload="metadata" style="max-width:240px;border-radius:10px"></video>{% endif %}<span class="sr-only">{{ m.stage }}</span>{% endfor %}</div>{% else %}<p class="muted">{% trx 'कुनै फोटो/भिडियो छैन।' 'No photos or videos attached.' %}</p>{% endif %}
+      </div>
+      <div class="card"><h2>{% trx 'समयरेखा' 'Timeline' %}</h2>
+        <ol class="timeline">{% for u in updates %}<li class="tl-item" style="--i:{{ forloop.counter0 }}"><span class="tl-dot"><i class="ti ti-point"></i></span><div class="tl-date">{{ u.created_at|jdate:LANG }} {{ u.created_at|date:'H:i' }}{% if not u.is_public %} · <em>{% trx 'निजी' 'private' %}</em>{% endif %}</div><div class="tl-title">{% bi u 'title' %}</div>{% if u.description %}<p class="tl-text">{{ u.description }}</p>{% endif %}</li>{% endfor %}</ol></div>
+    </div>
+    <div class="stack">
+      <div class="priv"><h3><i class="ti ti-lock"></i>{% trx 'निजी विवरण (सार्वजनिक हुँदैन)' 'Private details (never public)' %}</h3>
+        <p style="margin:0"><strong>{{ issue.reporter_name }}</strong>{% if issue.is_anonymous %} <span class="badge">{% trx 'गोप्य' 'anonymous' %}</span>{% endif %}<br><i class="ti ti-phone"></i> {{ issue.reporter_phone }}{% if issue.reporter_email %}<br><i class="ti ti-mail"></i> {{ issue.reporter_email }}{% endif %}{% if issue.reporter %}<br><i class="ti ti-user"></i> {{ issue.reporter.username }}{% endif %}</p></div>
+      {% if duplicates %}<div class="card"><h3><i class="ti ti-copy"></i> {% trx 'सम्भावित दोहोरो' 'Possible duplicates' %}</h3>{% for d in duplicates %}<div class="dup-item"><div><strong>{{ d.title }}</strong><br><small class="muted">{{ d.tracking_code }} · {{ d.status|status_label:LANG }}</small></div><a class="btn btn-sm btn-ghost" href="{% url 'dashboard:staff_review' d.pk %}">{% trx 'खोल्नुहोस्' 'Open' %}</a></div>{% endfor %}</div>{% endif %}
+      <div class="card" data-action-tabs>
+        <h2>{% trx 'कारबाही' 'Actions' %}</h2>
+        <form method="post" novalidate data-once>{% csrf_token %}
+          <input type="hidden" name="action" value="{% if issue.status == 'SUBMITTED' or issue.status == 'NEEDS_INFO' %}verify{% else %}status{% endif %}">
+          <div class="action-tabs">
+            <button type="button" data-action="verify">{% trx 'प्रमाणित' 'Verify' %}</button>
+            <button type="button" data-action="needs_info">{% trx 'थप जानकारी' 'Need info' %}</button>
+            <button type="button" data-action="reject">{% trx 'अस्वीकृत' 'Reject' %}</button>
+            <button type="button" data-action="duplicate">{% trx 'दोहोरो' 'Duplicate' %}</button>
+            <button type="button" data-action="priority">{% trx 'प्राथमिकता' 'Priority' %}</button>
+            <button type="button" data-action="status">{% trx 'स्थिति' 'Status' %}</button>
+            <button type="button" data-action="note">{% trx 'नोट' 'Note' %}</button>
+          </div>
+          {{ form.non_field_errors }}
+          <div data-panel="verify priority"><div class="field"><label for="id_priority">{% trx 'प्राथमिकता' 'Priority' %}</label>{{ form.priority }}</div></div>
+          <div data-panel="status"><div class="field"><label for="id_status">{% trx 'नयाँ स्थिति' 'New status' %}</label>{{ form.status }}{{ form.status.errors }}</div></div>
+          <div data-panel="duplicate"><div class="field"><label for="id_duplicate_code">{% trx 'मूल रिपोर्टको कोड' 'Tracking code of the original' %}</label>{{ form.duplicate_code }}{{ form.duplicate_code.errors }}</div></div>
+          <div data-panel="verify needs_info reject status note"><div class="field"><label for="id_message">{% trx 'सन्देश / कारण / नोट' 'Message / reason / note' %}</label>{{ form.message }}{{ form.message.errors }}<span class="hint">{% trx 'अस्वीकृत वा थप जानकारी मागेमा कारण अनिवार्य। यो रिपोर्टरले देख्छन् (नोट बाहेक)।' 'Required when rejecting or asking for info. The reporter sees it (except internal notes).' %}</span></div></div>
+          <button class="btn btn-primary" type="submit"><i class="ti ti-check"></i>{% trx 'लागू गर्नुहोस्' 'Apply' %}</button>
+        </form>
+        {% if issue.staff_note %}<div class="notice" style="margin-top:1rem"><i class="ti ti-notes"></i><span style="white-space:pre-line">{{ issue.staff_note }}</span></div>{% endif %}
+      </div>
+      {% if flags %}<div class="card"><h3><i class="ti ti-flag"></i> {% trx 'फ्ल्याग' 'Flags' %}</h3>{% for f in flags %}<p style="margin:0 0 .5rem"><span class="badge {% if f.status == 'OPEN' %}warn{% endif %}">{{ f.get_reason_display }}</span> {{ f.description }} <small class="muted">({{ f.get_status_display }})</small></p>{% endfor %}</div>{% endif %}
+      <div class="card"><h3><i class="ti ti-history"></i> {% trx 'अडिट लग' 'Audit log' %}</h3>{% for a in audit %}<p style="margin:0 0 .4rem;font-size:.92rem"><small class="muted">{{ a.created_at|date:'Y-m-d H:i' }}</small> · {{ a.actor.username|default:'system' }} · <code>{{ a.action }}</code></p>{% empty %}<p class="muted">—</p>{% endfor %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
